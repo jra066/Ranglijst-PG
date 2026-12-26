@@ -177,6 +177,7 @@
         <input type="text" id="searchInput" placeholder="Zoek op pilootnaam of vlieglocatie...">
         <select id="sortSelect">
             <option value="total">Sorteer op: Totaalscore (Algemeen)</option>
+            <option value="best_flight">Sorteer op: Hoogst scorende vlucht (pt)</option>
             <option value="women">Categorie: Dames (Totaalscore)</option>
             <option value="FAI">Sorteer op: Langste FAI Triangle</option>
             <option value="FT">Sorteer op: Langste Flat Triangle</option>
@@ -440,12 +441,17 @@ function renderTable(data, sortBy) {
     tbody.innerHTML = '';
 
     const isCategorySort = ['FAI', 'FT', 'FF'].includes(sortBy);
+    const isBestFlightSort = sortBy === 'best_flight';
     const isWomenView = sortBy === 'women';
+    const isCustomRank = isCategorySort || isBestFlightSort || isWomenView;
 
     let highlightTitle = 'Hoogst Scorende Vlucht';
     let scoreTitle = 'Totaalscore (3 vluchten)';
 
-    if (sortBy === 'FAI') {
+    if (isBestFlightSort) {
+        highlightTitle = 'Hoogst Scorende Vlucht';
+        scoreTitle = 'Max. Dagscore (pt)';
+    } else if (sortBy === 'FAI') {
         highlightTitle = 'Langste FAI Triangle';
         scoreTitle = 'Max. FAI Afstand';
     } else if (sortBy === 'FT') {
@@ -460,7 +466,7 @@ function renderTable(data, sortBy) {
     document.getElementById('scoreHeader').textContent = scoreTitle;
 
     data.forEach((pilot, index) => {
-        const displayRank = (isCategorySort || isWomenView) ? (index + 1) : pilot.exactRank;
+        const displayRank = isCustomRank ? (index + 1) : pilot.exactRank;
 
         let candidateFlights = isCategorySort
             ? pilot.flights.filter(f => f.ft === sortBy)
@@ -479,7 +485,7 @@ function renderTable(data, sortBy) {
 
         const mainRecordBadge = isRecord(featuredFlight)
             ? '<span class="nr-badge">' + getRecordLabel(featuredFlight.ft) + '</span>'
-            : (hasRecord && !isCategorySort ? '<span class="nr-badge">NL RECORD</span>' : '');
+            : (hasRecord && !isCategorySort && !isBestFlightSort ? '<span class="nr-badge">NL RECORD</span>' : '');
 
         const categoryPodiumHtml = !isCategorySort && pilot.podiumBadges.length > 0
             ? pilot.podiumBadges.map(b => '<span class="cat-badge">' + b + '</span>').join('')
@@ -489,7 +495,9 @@ function renderTable(data, sortBy) {
             ? ' <span title="Dames" style="color:#c2185b; font-weight:700;">♀</span>'
             : '';
 
-        const mainValue = isCategorySort ? formatNum(featuredFlight.km) + ' km' : formatNum(pilot.total) + ' pt';
+        let mainValue = formatNum(pilot.total) + ' pt';
+        if (isCategorySort) mainValue = formatNum(featuredFlight.km) + ' km';
+        else if (isBestFlightSort) mainValue = formatNum(featuredFlight.pt) + ' pt';
 
         tr.innerHTML = '<td class="rank ' + rankClass + '"><span class="toggle-icon">▶</span> ' + medal + '#' + displayRank + '</td>' +
             '<td class="pilot-name">' + pilot.name + femaleSymbol + categoryPodiumHtml + '</td>' +
@@ -537,6 +545,7 @@ function updateView() {
     const wing = document.getElementById('wingFilter').value;
     const sortBy = document.getElementById('sortSelect').value;
     const isCategorySort = ['FAI', 'FT', 'FF'].includes(sortBy);
+    const isBestFlightSort = sortBy === 'best_flight';
     const isWomenView = sortBy === 'women';
 
     let filtered = pilotsData.filter(pilot => {
@@ -552,6 +561,12 @@ function updateView() {
         filtered = [...filtered].sort((a, b) => {
             const maxA = Math.max(...a.flights.filter(f => f.ft === sortBy).map(f => f.km));
             const maxB = Math.max(...b.flights.filter(f => f.ft === sortBy).map(f => f.km));
+            return maxB - maxA;
+        });
+    } else if (isBestFlightSort) {
+        filtered = [...filtered].sort((a, b) => {
+            const maxA = Math.max(...a.flights.map(f => f.pt));
+            const maxB = Math.max(...b.flights.map(f => f.pt));
             return maxB - maxA;
         });
     } else {
