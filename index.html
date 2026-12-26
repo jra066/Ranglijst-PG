@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nederlandse XC Paragliding Eeuwige Ranglijst (Top 100)</title>
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-light: #e8f1f8;
+            --bg: #f4f7f9;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-muted: #6c7a89;
+            --border: #dce4ec;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 20px;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        header h1 { font-size: 1.6rem; margin-bottom: 5px; }
+        header p { font-size: 0.95rem; opacity: 0.9; }
+        .controls { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        input, select, button {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: white;
+        }
+        input { flex: 1; min-width: 220px; }
+        button { cursor: pointer; }
+        button:hover { background: var(--primary-light); }
+        .table-wrapper {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+        tr.pilot-row { cursor: pointer; transition: background 0.15s; }
+        tr.pilot-row:hover { background-color: #f8fbfd; }
+        .rank { font-weight: 700; width: 65px; color: var(--primary); }
+        .rank-1 { color: #b8860b; font-size: 1.08rem; }
+        .rank-2 { color: #5f6c7b; font-size: 1.05rem; }
+        .rank-3 { color: #a0522d; font-size: 1.05rem; }
+        .medal { margin-right: 4px; }
+        .podium-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1050px) {
+            .podium-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 580px) {
+            .podium-grid { grid-template-columns: 1fr; }
+        }
+        .podium-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .podium-card h3 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+        .podium-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            padding: 3px 0;
+            gap: 8px;
+        }
+        .podium-item span:first-child {
+            white-space: nowrap;
+        }
+        .podium-val {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.79rem;
+            white-space: nowrap;
+        }
+        .cat-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-left: 6px;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            vertical-align: middle;
+        }
+        .flight-rank-tag {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-left: 6px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .pilot-name { font-weight: 600; font-size: 1.02rem; }
+        .total-score { font-weight: 700; color: var(--primary); text-align: right; font-size: 1.05rem; }
+        .toggle-icon { display: inline-block; width: 20px; color: var(--text-muted); font-size: 0.8rem; transition: transform 0.2s; }
+        tr.open .toggle-icon { transform: rotate(90deg); }
+        tr.details-row { display: none; background-color: #fafcfe; }
+        tr.details-row.visible { display: table-row; }
+        .sub-table { width: 100%; margin: 5px 0; background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+        .sub-table th { background: #eef3f7; color: var(--text); padding: 8px 12px; font-size: 0.8rem; }
+        .sub-table td { padding: 8px 12px; font-size: 0.9rem; border-bottom: 1px solid #eef2f5; }
+        .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+        .ft-FAI { background: #d4edda; color: #155724; }
+        .ft-FT { background: #cce5ff; color: #004085; }
+        .ft-FF { background: #fff3cd; color: #856404; }
+        .nr-badge {
+            display: inline-block;
+            background: #ff6b00;
+            color: white;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 6px;
+            letter-spacing: 0.02em;
+        }
+        .wing-badge { background: #e2e8f0; color: #334155; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .legend { margin-top: 15px; font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 20px; flex-wrap: wrap; }
+      footer { margin-top: 25px; padding-top: 15px; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Nederlandse XC Paragliding Eeuwige Ranglijst (Top 100)</h1>
+        <p>Gebaseerd op de som van de 3 hoogst scorende vluchten per piloot (2007 – 2026). Klik op een piloot voor alle vluchtdetails.</p>
+    </header>
+    <div id="podiumSummary" class="podium-grid"></div>
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="Zoek op pilootnaam of vlieglocatie...">
+        <select id="sortSelect">
+            <option value="total">Sorteer op: Totaalscore (Algemeen)</option>
+            <option value="women">Categorie: Dames (Totaalscore)</option>
+            <option value="FAI">Sorteer op: Langste FAI Triangle</option>
+            <option value="FT">Sorteer op: Langste Flat Triangle</option>
+            <option value="FF">Sorteer op: Langste Free Flight</option>
+        </select>
+        <select id="wingFilter">
+            <option value="">Alle schermklassen</option>
+            <option value="B">Klasse B</option>
+            <option value="C">Klasse C</option>
+            <option value="D">Klasse D</option>
+            <option value="Z">Klasse Z (CCC/Open)</option>
+            <option value="T">Tandem (T)</option>
+        </select>
+        <button onclick="toggleAll(true)">Alles uitklappen</button>
+        <button onclick="toggleAll(false)">Alles inklappen</button>
+    </div>
+    <div class="table-wrapper">
+        <table id="rankingTable">
+            <thead>
+                <tr>
+                    <th>Pos.</th>
+                    <th>Piloot</th>
+                    <th id="highlightHeader">Hoogst Scorende Vlucht</th>
+                    <th class="num" id="scoreHeader">Totaalscore (3 vluchten)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+    <div class="legend">
+        <span><strong>FAI:</strong> FAI-driehoek</span>
+        <span><strong>FT:</strong> Vlakke driehoek (Flat Triangle)</span>
+        <span><strong>FF:</strong> Enkele afstand (Free Flight)</span>
+        <span><span class="nr-badge" style="margin-left:0;">NL RECORD</span> Langste afstand in categorie</span>
+    </div>
+</div>
+    <footer>
+        <span>Laatst bijgewerkt: <strong>26 december 2026</strong></span>
+        <span>Samengesteld &amp; gecreëerd door <strong>Jeroen Rasenberg</strong></span>
+    </footer>
+
+<script>
+const rawData = [
+{rank:1,name:"Anne Jan Roeleveld",total:1094.28,flights:[{date:"01-05-2025",country:"CH",loc:"Riederalp",ft:"FT",km:277.60,pt:388.64,wing:"B"},{date:"18-06-2026",country:"CH",loc:"Niesen",ft:"FAI",km:228.11,pt:364.98,wing:"B"},{date:"22-05-2023",country:"CH",loc:"Riederalp",ft:"FT",km:243.33,pt:340.66,wing:"C"}]},
+{rank:2,name:"Fons de Leeuw",total:1009.23,flights:[{date:"20-07-2020",country:"IT",loc:"Antholz",ft:"FAI",km:268.45,pt:429.52,wing:"Z"},{date:"27-05-2017",country:"CH",loc:"Fiesch",ft:"FAI",km:182.29,pt:291.66,wing:"C"},{date:"18-07-2017",country:"SI",loc:"?",ft:"FT",km:205.75,pt:288.05,wing:"C"}]},
+{rank:3,name:"Wilco Lengkeek",total:987.85,flights:[{date:"15-08-2017",country:"IT",loc:"Speikboden",ft:"FAI",km:214.91,pt:343.86,wing:"D"},{date:"08-06-2014",country:"AT",loc:"Stubnerkogel",ft:"FAI",km:207.19,pt:331.50,wing:"D"},{date:"27-05-2017",country:"CH",loc:"Fiesch",ft:"FT",km:223.21,pt:312.49,wing:"D"}]},
+{rank:4,name:"Reinier de Blois",total:966.04,flights:[{date:"17-06-2026",country:"FR",loc:"Bisanne",ft:"FAI",km:210.12,pt:336.19,wing:"D"},{date:"01-05-2026",country:"CH",loc:"Niesen",ft:"FAI",km:203.98,pt:326.37,wing:"D"},{date:"13-08-2026",country:"CH",loc:"Niesen",ft:"FAI",km:189.68,pt:303.48,wing:"D"}]},
+{rank:5,name:"Esther Dielissen",total:896.53,flights:[{date:"01-05-2025",country:"DE",loc:"Hochfelln",ft:"FAI",km:212.94,pt:340.71,wing:"C"},{date:"24-01-2025",country:"KE",loc:"Kilima",ft:"FT",km:210.38,pt:294.53,wing:"C"},{date:"25-01-2025",country:"KE",loc:"Kilima",ft:"FT",km:186.64,pt:261.29,wing:"C"}]},
+{rank:6,name:"Aad van Venrooij",total:859.16,flights:[{date:"23-05-2010",country:"CH",loc:"Fiesch",ft:"FAI",km:189.97,pt:303.95,wing:"D"},{date:"19-08-2009",country:"CH",loc:"Fiesch",ft:"FAI",km:174.64,pt:279.42,wing:"D"},{date:"27-06-2010",country:"CH",loc:"Riederalp",ft:"FAI",km:172.37,pt:275.79,wing:"D"}]},
+{rank:7,name:"Karlien Engelen",total:813.21,flights:[{date:"24-01-2025",country:"KE",loc:"Kilima",ft:"FT",km:206.68,pt:289.35,wing:"D"},{date:"30-01-2024",country:"KE",loc:"Kilima",ft:"FT",km:203.81,pt:285.34,wing:"D"},{date:"25-07-2020",country:"FR",loc:"Sambuy",ft:"FT",km:170.37,pt:238.52,wing:"C"}]},
+{rank:8,name:"Jeroen Minnema",total:780.29,flights:[{date:"01-05-2025",country:"CH",loc:"Riederalp",ft:"FT",km:205.81,pt:288.13,wing:"B"},{date:"18-10-2025",country:"IN",loc:"Bir Billing",ft:"FT",km:178.31,pt:249.64,wing:"C"},{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:173.23,pt:242.52,wing:"B"}]},
+{rank:9,name:"Wessel Du Plooy",total:763.35,flights:[{date:"26-05-2023",country:"CH",loc:"Riederalp",ft:"FAI",km:204.19,pt:326.70,wing:"D"},{date:"23-05-2019",country:"CH",loc:"Riederalp",ft:"FAI",km:157.34,pt:220.28,wing:"C"},{date:"24-07-2019",country:"CH",loc:"Niesen",ft:"FAI",km:154.55,pt:216.37,wing:"C"}]},
+{rank:10,name:"Hugo Robben",total:757.26,flights:[{date:"10-01-2008",country:"ZA",loc:"De Aar",ft:"FF",km:278.02,pt:278.02,wing:"Z"},{date:"18-08-2025",country:"FR",loc:"St. André",ft:"FT",km:172.44,pt:241.42,wing:"D"},{date:"22-08-2024",country:"FR",loc:"St. André",ft:"FAI",km:148.64,pt:237.82,wing:"D"}]},
+{rank:11,name:"Jaap Crezee",total:752.14,flights:[{date:"14-07-2013",country:"CH",loc:"Fiesch",ft:"FAI",km:196.33,pt:314.13,wing:"C"},{date:"16-07-2013",country:"CH",loc:"Fiesch",ft:"FT",km:168.27,pt:235.58,wing:"C"},{date:"08-02-2015",country:"AU",loc:"Manilla",ft:"FF",km:202.43,pt:202.43,wing:"C"}]},
+{rank:12,name:"Matthijs Groeneveld",total:739.56,flights:[{date:"07-02-2024",country:"CO",loc:"Roldanillo",ft:"FAI",km:171.30,pt:274.07,wing:"C"},{date:"18-04-2023",country:"CH",loc:"Riederalp",ft:"FT",km:203.07,pt:243.68,wing:"C"},{date:"06-02-2020",country:"CO",loc:"Roldanillo",ft:"FAI",km:138.63,pt:221.81,wing:"C"}]},
+{rank:13,name:"Matthijs Derks",total:732.17,flights:[{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FAI",km:169.36,pt:270.98,wing:"Z"},{date:"25-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:165.25,pt:231.36,wing:"Z"},{date:"16-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:164.16,pt:229.83,wing:"Z"}]},
+{rank:14,name:"Nanda Walliser",total:709.45,flights:[{date:"27-05-2017",country:"CH",loc:"Fiesch",ft:"FT",km:180.33,pt:252.46,wing:"D"},{date:"26-05-2022",country:"FR",loc:"Montlambert",ft:"FT",km:174.18,pt:243.85,wing:"Z"},{date:"02-06-2018",country:"CH",loc:"Fiesch",ft:"FAI",km:133.21,pt:213.14,wing:"D"}]},
+{rank:15,name:"Joost Visschedijk",total:689.30,flights:[{date:"20-01-2010",country:"ZA",loc:"De Aar",ft:"FAI",km:156.37,pt:250.19,wing:"Z"},{date:"22-08-2024",country:"FR",loc:"St. André",ft:"FAI",km:151.94,pt:243.11,wing:"D"},{date:"19-08-2024",country:"FR",loc:"St. André",ft:"FT",km:140.00,pt:196.00,wing:"D"}]},
+{rank:16,name:"Jaap Smit",total:679.49,flights:[{date:"18-05-2025",country:"FR",loc:"Col du Fer",ft:"FT",km:209.61,pt:293.46,wing:"C"},{date:"11-08-2023",country:"CH",loc:"Niesen",ft:"FT",km:141.28,pt:197.80,wing:"C"},{date:"22-06-2025",country:"FR",loc:"Col du Fer",ft:"FT",km:134.45,pt:188.23,wing:"C"}]},
+{rank:17,name:"Ardy Brouwer",total:677.85,flights:[{date:"31-12-2011",country:"ZA",loc:"De Aar",ft:"FF",km:260.42,pt:260.42,wing:"Z"},{date:"10-01-2008",country:"ZA",loc:"De Aar",ft:"FF",km:235.42,pt:235.42,wing:"D"},{date:"06-01-2010",country:"ZA",loc:"De Aar",ft:"FF",km:182.01,pt:182.01,wing:"Z"}]},
+{rank:18,name:"Remko Bolt",total:665.18,flights:[{date:"19-06-2025",country:"SI",loc:"Kobala",ft:"FT",km:182.62,pt:255.67,wing:"C"},{date:"16-05-2025",country:"NL",loc:"Bentelo",ft:"FF",km:205.01,pt:205.01,wing:"C"},{date:"10-12-2015",country:"ZA",loc:"Porterville",ft:"FT",km:146.07,pt:204.50,wing:"D"}]},
+{rank:19,name:"Edwin Mabelis",total:648.93,flights:[{date:"23-10-2022",country:"IN",loc:"Bir Billing",ft:"FT",km:170.39,pt:238.55,wing:"D"},{date:"27-10-2022",country:"IN",loc:"Bir Billing",ft:"FT",km:156.30,pt:218.82,wing:"D"},{date:"26-10-2022",country:"IN",loc:"Bir Billing",ft:"FT",km:136.83,pt:191.56,wing:"D"}]},
+{rank:20,name:"Robert Smits",total:648.73,flights:[{date:"17-06-2012",country:"IT",loc:"Speikboden",ft:"FAI",km:176.29,pt:282.06,wing:"D"},{date:"14-04-2009",country:"AT",loc:"Emberger Alm",ft:"FAI",km:122.69,pt:196.30,wing:"D"},{date:"08-06-2014",country:"AT",loc:"Stubnerkogel",ft:"FT",km:121.69,pt:170.37,wing:"D"}]},
+{rank:21,name:"Robin Turkenburg",total:638.22,flights:[{date:"30-04-2025",country:"AT",loc:"Emberger Alm",ft:"FT",km:156.26,pt:218.76,wing:"B"},{date:"02-05-2026",country:"AT",loc:"Emberger Alm",ft:"FAI",km:134.63,pt:215.42,wing:"B"},{date:"01-05-2025",country:"AT",loc:"Emberger Alm",ft:"FAI",km:127.53,pt:204.04,wing:"B"}]},
+{rank:22,name:"Iwan van Staveren",total:631.05,flights:[{date:"26-01-2024",country:"CO",loc:"Roldanillo",ft:"FT",km:153.42,pt:214.79,wing:"D"},{date:"22-08-2023",country:"FR",loc:"St. André",ft:"FAI",km:132.19,pt:211.50,wing:"D"},{date:"19-08-2024",country:"FR",loc:"St. André",ft:"FT",km:146.25,pt:204.76,wing:"D"}]},
+{rank:23,name:"Marcel van den Berg",total:628.08,flights:[{date:"01-05-2025",country:"CH",loc:"Riederalp",ft:"FT",km:177.67,pt:248.74,wing:"C"},{date:"30-04-2025",country:"CH",loc:"Riederalp",ft:"FT",km:143.15,pt:200.41,wing:"C"},{date:"11-05-2024",country:"CH",loc:"Riederalp",ft:"FT",km:127.81,pt:178.93,wing:"B"}]},
+{rank:24,name:"Maarten Schuurmans",total:624.39,flights:[{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:160.44,pt:224.61,wing:"C"},{date:"25-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:150.32,pt:210.45,wing:"C"},{date:"21-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:135.24,pt:189.33,wing:"C"}]},
+{rank:25,name:"Eva Henneman",total:602.99,flights:[{date:"30-04-2025",country:"CH",loc:"Riederalp",ft:"FT",km:207.20,pt:290.08,wing:"C"},{date:"18-01-2026",country:"CO",loc:"Roldanillo",ft:"FAI",km:120.40,pt:168.56,wing:"D"},{date:"20-09-2022",country:"FR",loc:"St. André",ft:"FT",km:103.11,pt:144.35,wing:"B"}]},
+{rank:26,name:"Marco Maas",total:593.44,flights:[{date:"24-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:143.70,pt:201.18,wing:"B"},{date:"23-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:140.79,pt:197.11,wing:"B"},{date:"18-07-2015",country:"AT",loc:"Emberger Alm",ft:"FAI",km:121.97,pt:195.15,wing:"B"}]},
+{rank:27,name:"Eloy de Koning",total:591.06,flights:[{date:"25-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:148.50,pt:207.90,wing:"C"},{date:"22-10-2018",country:"IN",loc:"Bir Billing",ft:"FT",km:146.46,pt:205.04,wing:"C"},{date:"20-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:127.23,pt:178.12,wing:"C"}]},
+{rank:28,name:"Anton Oudshoorn",total:590.93,flights:[{date:"25-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:147.28,pt:206.19,wing:"C"},{date:"16-11-2019",country:"BR",loc:"Quixadá",ft:"FF",km:196.96,pt:196.96,wing:"C"},{date:"20-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:134.13,pt:187.78,wing:"C"}]},
+{rank:29,name:"Ton Stokkermans",total:587.05,flights:[{date:"24-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:143.32,pt:200.65,wing:"B"},{date:"23-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:139.85,pt:195.79,wing:"B"},{date:"26-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:136.15,pt:190.61,wing:"B"}]},
+{rank:30,name:"Paul van Straaten",total:576.09,flights:[{date:"25-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:140.57,pt:196.80,wing:"B"},{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:137.90,pt:193.06,wing:"B"},{date:"20-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:133.02,pt:186.23,wing:"B"}]},
+{rank:31,name:"René Dekker",total:575.89,flights:[{date:"04-07-2015",country:"CH",loc:"Fiesch",ft:"FAI",km:123.00,pt:196.80,wing:"B"},{date:"01-07-2015",country:"CH",loc:"Fiesch",ft:"FT",km:139.77,pt:195.68,wing:"B"},{date:"20-06-2026",country:"FR",loc:"St. André",ft:"FT",km:131.00,pt:183.41,wing:"B"}]},
+{rank:32,name:"Ronny Geijsen",total:574.31,flights:[{date:"25-08-2020",country:"FR",loc:"St. André",ft:"FT",km:139.24,pt:194.94,wing:"Z"},{date:"08-07-2021",country:"ES",loc:"Peña Negra",ft:"FT",km:135.85,pt:190.20,wing:"Z"},{date:"29-08-2024",country:"FR",loc:"Gourdon",ft:"FT",km:135.12,pt:189.17,wing:"T"}]},
+{rank:33,name:"Stefan van de Pas",total:573.31,flights:[{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:153.75,pt:215.25,wing:"C"},{date:"25-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:139.03,pt:194.64,wing:"C"},{date:"22-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:116.73,pt:163.42,wing:"C"}]},
+{rank:34,name:"Jan Jacob Stam",total:572.95,flights:[{date:"25-06-2019",country:"BR",loc:"Jaragua",ft:"FF",km:213.44,pt:213.44,wing:"C"},{date:"17-01-2016",country:"AU",loc:"Manilla",ft:"FF",km:186.07,pt:186.07,wing:"B"},{date:"10-07-2024",country:"AT",loc:"Golzentipp",ft:"FT",km:123.88,pt:173.44,wing:"C"}]},
+{rank:35,name:"Job Seesink",total:566.84,flights:[{date:"21-08-2023",country:"FR",loc:"Mont Lachat",ft:"FT",km:170.70,pt:204.84,wing:"C"},{date:"19-08-2023",country:"FR",loc:"Mont Lachat",ft:"FAI",km:130.26,pt:182.37,wing:"C"},{date:"20-06-2018",country:"AT",loc:"Stubnerkogel",ft:"FT",km:128.31,pt:179.63,wing:"C"}]},
+{rank:36,name:"Sander Majoor",total:561.60,flights:[{date:"19-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:144.48,pt:202.27,wing:"Z"},{date:"11-05-2024",country:"CH",loc:"Riederalp",ft:"FT",km:133.29,pt:186.60,wing:"C"},{date:"09-05-2024",country:"CH",loc:"Riederalp",ft:"FT",km:123.38,pt:172.73,wing:"C"}]},
+{rank:37,name:"Kevin Wolters",total:555.44,flights:[{date:"02-05-2026",country:"AT",loc:"Emberger Alm",ft:"FAI",km:120.60,pt:192.96,wing:"B"},{date:"08-06-2014",country:"IT",loc:"Speikboden",ft:"FT",km:136.49,pt:191.09,wing:"B"},{date:"01-05-2025",country:"AT",loc:"Emberger Alm",ft:"FT",km:122.42,pt:171.39,wing:"B"}]},
+{rank:38,name:"Pierre van Bragt",total:550.44,flights:[{date:"02-01-2012",country:"ZA",loc:"De Aar",ft:"FF",km:277.32,pt:277.32,wing:"C"},{date:"11-01-2012",country:"ZA",loc:"De Aar",ft:"FF",km:149.94,pt:149.94,wing:"C"},{date:"20-05-2008",country:"NL",loc:"Toldijk",ft:"FF",km:123.18,pt:123.18,wing:"D"}]},
+{rank:39,name:"Barry Zeldenrust",total:547.20,flights:[{date:"21-04-2018",country:"AT",loc:"Emberger Alm",ft:"FAI",km:132.83,pt:212.53,wing:"B"},{date:"21-05-2016",country:"AT",loc:"Emberger Alm",ft:"FAI",km:119.30,pt:190.88,wing:"B"},{date:"12-07-2013",country:"AT",loc:"Emberger Alm",ft:"FAI",km:89.87,pt:143.79,wing:"B"}]},
+{rank:40,name:"Paul de Boer",total:544.01,flights:[{date:"20-06-2018",country:"CH",loc:"Fiesch",ft:"FAI",km:161.32,pt:225.85,wing:"D"},{date:"05-09-2018",country:"CH",loc:"Fiesch",ft:"FT",km:120.05,pt:168.07,wing:"D"},{date:"13-04-2015",country:"NL",loc:"Toldijk",ft:"FF",km:150.09,pt:150.09,wing:"C"}]},
+{rank:41,name:"Jos Minnema",total:538.23,flights:[{date:"18-10-2025",country:"IN",loc:"Bir Billing",ft:"FT",km:136.12,pt:190.57,wing:"B"},{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:126.92,pt:177.69,wing:"B"},{date:"24-10-2025",country:"IN",loc:"Bir Billing",ft:"FT",km:121.41,pt:169.97,wing:"B"}]},
+{rank:42,name:"Rinse Wester",total:527.14,flights:[{date:"19-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:127.90,pt:179.06,wing:"C"},{date:"26-10-2016",country:"IN",loc:"Bir Billing",ft:"FT",km:126.68,pt:177.35,wing:"C"},{date:"21-10-2016",country:"IN",loc:"Bir Billing",ft:"FT",km:121.95,pt:170.73,wing:"C"}]},
+{rank:43,name:"Steven Montfoort",total:525.16,flights:[{date:"26-01-2025",country:"CO",loc:"Roldanillo",ft:"FT",km:133.26,pt:186.57,wing:"C"},{date:"21-08-2023",country:"FR",loc:"Col de l'Arpettaz",ft:"FAI",km:107.91,pt:172.65,wing:"C"},{date:"26-05-2023",country:"CH",loc:"Riederalp",ft:"FT",km:118.53,pt:165.94,wing:"C"}]},
+{rank:44,name:"Leon van Rijn",total:524.37,flights:[{date:"23-10-2012",country:"IN",loc:"Bir Billing",ft:"FT",km:144.64,pt:202.50,wing:"C"},{date:"17-10-2012",country:"IN",loc:"Bir Billing",ft:"FT",km:119.01,pt:166.61,wing:"C"},{date:"18-10-2012",country:"IN",loc:"Bir Billing",ft:"FT",km:110.90,pt:155.26,wing:"C"}]},
+{rank:45,name:"Gerben Vrijburg",total:514.70,flights:[{date:"20-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:132.58,pt:185.62,wing:"B"},{date:"21-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:118.39,pt:165.74,wing:"B"},{date:"23-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:116.67,pt:163.34,wing:"B"}]},
+{rank:46,name:"Feite Klijnstra",total:512.72,flights:[{date:"24-07-2022",country:"FR",loc:"St. André",ft:"FF",km:176.01,pt:176.01,wing:"C"},{date:"12-06-2022",country:"SI",loc:"Kobala",ft:"FT",km:122.46,pt:171.44,wing:"C"},{date:"31-07-2020",country:"FR",loc:"Sambuy",ft:"FT",km:118.05,pt:165.27,wing:"B"}]},
+{rank:47,name:"Rick van der Sloot",total:511.24,flights:[{date:"02-05-2026",country:"DE",loc:"Brauneck",ft:"FAI",km:118.43,pt:189.49,wing:"C"},{date:"30-07-2018",country:"AT",loc:"Emberger Alm",ft:"FAI",km:106.53,pt:170.45,wing:"C"},{date:"31-05-2025",country:"CH",loc:"Fiesch",ft:"FT",km:108.07,pt:151.30,wing:"C"}]},
+{rank:48,name:"Marijn van Rijsewijk",total:505.49,flights:[{date:"22-06-2025",country:"FR",loc:"Col du Fer",ft:"FT",km:134.23,pt:187.93,wing:"B"},{date:"24-06-2025",country:"FR",loc:"Col du Fer",ft:"FAI",km:109.03,pt:174.44,wing:"B"},{date:"05-07-2026",country:"FR",loc:"St. André",ft:"FT",km:102.23,pt:143.12,wing:"B"}]},
+{rank:49,name:"Marcin Krawczyk",total:501.71,flights:[{date:"07-02-2025",country:"CO",loc:"Roldanillo",ft:"FAI",km:132.57,pt:185.59,wing:"C"},{date:"10-02-2025",country:"CO",loc:"Roldanillo",ft:"FAI",km:115.03,pt:161.04,wing:"C"},{date:"12-07-2024",country:"MK",loc:"Kruševo",ft:"FAI",km:96.92,pt:155.08,wing:"C"}]},
+{rank:50,name:"Sanne Oushoorn",total:501.01,flights:[{date:"21-10-2019",country:"IN",loc:"Bir Billing",ft:"FT",km:147.08,pt:176.50,wing:"C"},{date:"21-06-2026",country:"FR",loc:"Col de l'Arpettaz",ft:"FAI",km:105.81,pt:169.29,wing:"C"},{date:"23-10-2019",country:"IN",loc:"Bir Billing",ft:"FT",km:129.35,pt:155.22,wing:"C"}]},
+{rank:51,name:"Tom Peek",total:499.07,flights:[{date:"10-08-2024",country:"FR",loc:"Puy Aillaud",ft:"FAI",km:139.53,pt:223.25,wing:"C"},{date:"25-06-2023",country:"FR",loc:"Col de l'Arpettaz",ft:"FT",km:107.85,pt:150.99,wing:"B"},{date:"06-09-2024",country:"FR",loc:"St. André",ft:"FAI",km:78.02,pt:124.83,wing:"C"}]},
+{rank:52,name:"Patrick Nanninga",total:484.03,flights:[{date:"23-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:120.91,pt:169.27,wing:"B"},{date:"20-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:118.80,pt:166.32,wing:"B"},{date:"19-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:106.03,pt:148.44,wing:"B"}]},
+{rank:53,name:"Pieter Derks",total:482.88,flights:[{date:"25-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:140.19,pt:196.27,wing:"B"},{date:"20-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:107.77,pt:150.87,wing:"B"},{date:"19-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:96.96,pt:135.74,wing:"Z"}]},
+{rank:54,name:"Michael Hensen",total:480.05,flights:[{date:"24-06-2022",country:"ES",loc:"Zarza Capilla",ft:"FF",km:208.59,pt:208.59,wing:"C"},{date:"26-05-2025",country:"ES",loc:"Poniente",ft:"FAI",km:88.30,pt:141.27,wing:"Z"},{date:"17-06-2023",country:"ES",loc:"La Grana Martos",ft:"FF",km:130.19,pt:130.19,wing:"D"}]},
+{rank:55,name:"Laurens Mulder",total:479.57,flights:[{date:"23-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:132.97,pt:186.16,wing:"B"},{date:"20-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:113.51,pt:158.91,wing:"B"},{date:"26-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:96.07,pt:134.50,wing:"B"}]},
+{rank:56,name:"Jan Willem Masselink",total:479.39,flights:[{date:"28-04-2010",country:"AT",loc:"Emberger Alm",ft:"FT",km:131.15,pt:183.61,wing:"C"},{date:"03-07-2014",country:"AT",loc:"Emberger Alm",ft:"FAI",km:96.06,pt:153.70,wing:"C"},{date:"27-04-2012",country:"AT",loc:"Emberger Alm",ft:"FAI",km:95.05,pt:152.08,wing:"C"}]},
+{rank:57,name:"Fred Cella",total:478.73,flights:[{date:"18-10-2025",country:"IN",loc:"Bir Billing",ft:"FT",km:122.30,pt:171.22,wing:"C"},{date:"22-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:112.69,pt:157.76,wing:"C"},{date:"24-10-2024",country:"IN",loc:"Bir Billing",ft:"FT",km:106.97,pt:149.75,wing:"C"}]},
+{rank:58,name:"Vincent Verbon",total:477.72,flights:[{date:"20-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:126.33,pt:176.86,wing:"C"},{date:"19-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:115.23,pt:161.32,wing:"C"},{date:"20-10-2019",country:"IN",loc:"Bir Billing",ft:"FT",km:116.28,pt:139.54,wing:"C"}]},
+{rank:59,name:"Bart Verhagen",total:474.40,flights:[{date:"15-11-2026",country:"ZA",loc:"Kardoesie",ft:"FT",km:141.12,pt:197.56,wing:"C"},{date:"25-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:103.84,pt:145.38,wing:"B"},{date:"19-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:93.90,pt:131.46,wing:"B"}]},
+{rank:60,name:"Mark van Seventer",total:472.96,flights:[{date:"15-08-2026",country:"IT",loc:"Bassano",ft:"FT",km:114.25,pt:159.95,wing:"C"},{date:"18-04-2026",country:"IT",loc:"Bassano",ft:"FT",km:112.83,pt:157.95,wing:"B"},{date:"31-05-2025",country:"FR",loc:"Col du Fer",ft:"FAI",km:96.92,pt:155.06,wing:"B"}]},
+{rank:61,name:"David Groen",total:470.98,flights:[{date:"01-05-2025",country:"CH",loc:"Riederalp",ft:"FT",km:220.68,pt:308.95,wing:"B"},{date:"30-04-2025",country:"CH",loc:"Grindelwald",ft:"FT",km:89.74,pt:107.69,wing:"B"},{date:"29-04-2025",country:"CH",loc:"Grindelwald",ft:"FAI",km:33.96,pt:54.34,wing:"B"}]},
+{rank:62,name:"Erik Voorbraak",total:470.92,flights:[{date:"15-08-2026",country:"FR",loc:"Mont Lachat",ft:"FT",km:116.90,pt:163.66,wing:"B"},{date:"21-08-2023",country:"FR",loc:"Le Méruz",ft:"FT",km:110.67,pt:154.94,wing:"B"},{date:"26-05-2023",country:"CH",loc:"Riederalp",ft:"FT",km:108.80,pt:152.32,wing:"B"}]},
+{rank:63,name:"Jeroen Rasenberg",total:465.80,flights:[{date:"24-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:114.42,pt:160.18,wing:"B"},{date:"20-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:109.31,pt:153.03,wing:"B"},{date:"18-02-2024",country:"CO",loc:"Roldanillo",ft:"FAI",km:108.99,pt:152.59,wing:"B"}]},
+{rank:64,name:"Henk Alberts",total:460.10,flights:[{date:"07-03-2025",country:"IT",loc:"Bassano",ft:"FT",km:118.95,pt:166.53,wing:"C"},{date:"07-09-2026",country:"FR",loc:"St. André",ft:"FAI",km:92.49,pt:147.99,wing:"C"},{date:"11-05-2024",country:"IT",loc:"Bassano",ft:"FT",km:103.99,pt:145.58,wing:"C"}]},
+{rank:65,name:"Aart de Koomen",total:459.43,flights:[{date:"02-05-2026",country:"AT",loc:"Emberger Alm",ft:"FAI",km:113.47,pt:181.55,wing:"B"},{date:"19-06-2026",country:"AT",loc:"Schmittenhöhe",ft:"FAI",km:87.59,pt:140.15,wing:"B"},{date:"19-07-2018",country:"AT",loc:"Emberger Alm",ft:"FAI",km:86.08,pt:137.73,wing:"C"}]},
+{rank:66,name:"Alexander Germeau",total:458.91,flights:[{date:"31-08-2015",country:"FR",loc:"St. André",ft:"FT",km:118.26,pt:165.56,wing:"C"},{date:"22-08-2023",country:"FR",loc:"St. André",ft:"FAI",km:106.02,pt:148.42,wing:"C"},{date:"10-08-2024",country:"FR",loc:"St. André",ft:"FT",km:103.52,pt:144.93,wing:"C"}]},
+{rank:67,name:"Dave Prosee",total:454.39,flights:[{date:"29-01-2025",country:"CO",loc:"Roldanillo",ft:"FAI",km:99.27,pt:158.84,wing:"C"},{date:"30-01-2025",country:"CO",loc:"Roldanillo",ft:"FT",km:110.26,pt:154.36,wing:"C"},{date:"22-08-2013",country:"FR",loc:"St. André",ft:"FT",km:100.85,pt:141.19,wing:"C"}]},
+{rank:68,name:"Mike Ravelli",total:451.77,flights:[{date:"12-09-2026",country:"FR",loc:"St. André",ft:"FAI",km:102.22,pt:163.56,wing:"C"},{date:"07-09-2026",country:"FR",loc:"St. André",ft:"FAI",km:90.52,pt:144.84,wing:"C"},{date:"30-07-2026",country:"AT",loc:"Emberger Alm",ft:"FAI",km:89.61,pt:143.37,wing:"C"}]},
+{rank:69,name:"Bas Henneman",total:451.13,flights:[{date:"19-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:126.38,pt:176.93,wing:"D"},{date:"10-06-2018",country:"SI",loc:"Kobala",ft:"FT",km:99.46,pt:139.24,wing:"D"},{date:"23-10-2017",country:"IN",loc:"Bir Billing",ft:"FT",km:96.40,pt:134.96,wing:"D"}]},
+{rank:70,name:"Johan Seuren",total:449.25,flights:[{date:"10-05-2012",country:"AT",loc:"Emberger Alm",ft:"FAI",km:94.50,pt:151.20,wing:"C"},{date:"25-07-2022",country:"SI",loc:"Stol",ft:"FT",km:106.69,pt:149.37,wing:"B"},{date:"01-08-2020",country:"SI",loc:"Stol",ft:"FT",km:106.20,pt:148.68,wing:"B"}]},
+{rank:71,name:"Edwin Grootoonk",total:443.42,flights:[{date:"22-06-2008",country:"AT",loc:"Schmittenhöhe",ft:"FT",km:125.12,pt:175.17,wing:"Z"},{date:"17-04-2008",country:"NL",loc:"Bruinehaar",ft:"FF",km:134.53,pt:134.53,wing:"Z"},{date:"09-05-2009",country:"NL",loc:"Bentelo",ft:"FF",km:133.72,pt:133.72,wing:"C"}]},
+{rank:72,name:"Youri Streefkerk",total:443.13,flights:[{date:"23-10-2022",country:"IN",loc:"Bir Billing",ft:"FT",km:111.82,pt:156.55,wing:"C"},{date:"31-05-2025",country:"SI",loc:"Kobala",ft:"FT",km:103.23,pt:144.52,wing:"B"},{date:"12-06-2022",country:"SI",loc:"Kobala",ft:"FT",km:101.47,pt:142.06,wing:"C"}]},
+{rank:73,name:"Jordi Veen",total:435.59,flights:[{date:"10-08-2026",country:"FR",loc:"Chabre",ft:"FT",km:132.17,pt:158.60,wing:"D"},{date:"21-06-2026",country:"FR",loc:"Col de la Forclaz",ft:"FAI",km:89.63,pt:143.40,wing:"D"},{date:"12-08-2026",country:"FR",loc:"Chabre",ft:"FT",km:111.33,pt:133.59,wing:"D"}]},
+{rank:74,name:"Benjamin van Dijk",total:433.92,flights:[{date:"04-05-2023",country:"AT",loc:"Emberger Alm",ft:"FAI",km:92.75,pt:148.40,wing:"B"},{date:"25-04-2026",country:"AT",loc:"Emberger Alm",ft:"FAI",km:89.31,pt:142.90,wing:"B"},{date:"26-06-2021",country:"AT",loc:"Emberger Alm",ft:"FAI",km:89.14,pt:142.62,wing:"B"}]},
+{rank:75,name:"Ayke Jager",total:430.78,flights:[{date:"28-04-2007",country:"AT",loc:"Emberger Alm",ft:"FAI",km:93.72,pt:149.95,wing:"D"},{date:"19-07-2014",country:"AT",loc:"Emberger Alm",ft:"FAI",km:92.35,pt:147.76,wing:"A"},{date:"14-07-2007",country:"AT",loc:"Emberger Alm",ft:"FAI",km:95.05,pt:133.07,wing:"D"}]},
+{rank:76,name:"Dieuwer Feldbrugge",total:430.01,flights:[{date:"12-06-2022",country:"SI",loc:"Kobala",ft:"FT",km:117.94,pt:165.12,wing:"B"},{date:"19-06-2022",country:"AT",loc:"Emberger Alm",ft:"FAI",km:86.52,pt:138.43,wing:"B"},{date:"23-06-2020",country:"FR",loc:"Les Richards",ft:"FT",km:90.33,pt:126.46,wing:"B"}]},
+{rank:77,name:"Simon Doornenbal",total:429.93,flights:[{date:"12-09-2026",country:"FR",loc:"St. André",ft:"FAI",km:103.88,pt:166.20,wing:"C"},{date:"13-08-2026",country:"FR",loc:"Col d'Izoard",ft:"FF",km:143.85,pt:143.85,wing:"C"},{date:"25-05-2026",country:"SI",loc:"Stol",ft:"FT",km:85.63,pt:119.88,wing:"C"}]},
+{rank:78,name:"Ronit Takarautio",total:427.81,flights:[{date:"25-11-2026",country:"MX",loc:"El Peñon",ft:"FAI",km:108.46,pt:173.53,wing:"C"},{date:"18-11-2026",country:"MX",loc:"El Peñon",ft:"FAI",km:82.08,pt:131.32,wing:"C"},{date:"28-02-2026",country:"CO",loc:"Roldanillo",ft:"FT",km:102.47,pt:122.96,wing:"B"}]},
+{rank:79,name:"Marco van de Sande",total:421.62,flights:[{date:"26-05-2023",country:"CH",loc:"Riederalp",ft:"FAI",km:127.66,pt:204.26,wing:"B"},{date:"08-07-2020",country:"FR",loc:"Saint Hilaire",ft:"FAI",km:68.38,pt:109.41,wing:"B"},{date:"27-06-2021",country:"SI",loc:"Kobala",ft:"FT",km:77.11,pt:107.95,wing:"B"}]},
+{rank:80,name:"Dees van de Hoef",total:420.97,flights:[{date:"21-07-2021",country:"SI",loc:"Kobala",ft:"FT",km:100.89,pt:141.25,wing:"B"},{date:"24-01-2024",country:"CO",loc:"Roldanillo",ft:"FT",km:117.54,pt:141.05,wing:"C"},{date:"27-01-2024",country:"CO",loc:"Roldanillo",ft:"FT",km:99.05,pt:138.67,wing:"C"}]},
+{rank:81,name:"Marcel Bourgondien",total:418.49,flights:[{date:"28-06-2007",country:"ES",loc:"Peña Negra",ft:"FF",km:160.50,pt:160.50,wing:"Z"},{date:"14-09-2008",country:"NL",loc:"Toldijk",ft:"FF",km:117.97,pt:141.56,wing:"Z"},{date:"17-02-2007",country:"AU",loc:"Manilla",ft:"FF",km:116.43,pt:116.43,wing:"Z"}]},
+{rank:82,name:"Joop Westdijk",total:418.22,flights:[{date:"25-07-2022",country:"SI",loc:"Kobala",ft:"FT",km:107.04,pt:149.86,wing:"B"},{date:"19-07-2018",country:"SI",loc:"Stol",ft:"FF",km:135.68,pt:135.68,wing:"B"},{date:"28-07-2017",country:"SI",loc:"Stol",ft:"FF",km:132.69,pt:132.68,wing:"B"}]},
+{rank:83,name:"Emile van der Heijden",total:416.42,flights:[{date:"25-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:115.06,pt:161.09,wing:"B"},{date:"23-10-2022",country:"IN",loc:"Bir Billing",ft:"FT",km:92.44,pt:129.42,wing:"B"},{date:"19-10-2023",country:"IN",loc:"Bir Billing",ft:"FT",km:89.93,pt:125.91,wing:"B"}]},
+{rank:84,name:"Joris van Bentum",total:414.95,flights:[{date:"22-08-2023",country:"AT",loc:"Emberger Alm",ft:"FAI",km:95.96,pt:153.54,wing:"B"},{date:"18-10-2026",country:"IN",loc:"Bir Billing",ft:"FT",km:95.31,pt:133.44,wing:"B"},{date:"16-10-2026",country:"IN",loc:"Bir Billing",ft:"FT",km:91.41,pt:127.97,wing:"B"}]},
+{rank:85,name:"Kris Versluis",total:414.48,flights:[{date:"20-06-2026",country:"CH",loc:"Niesen",ft:"FT",km:105.86,pt:148.21,wing:"B"},{date:"21-06-2026",country:"CH",loc:"Niesen",ft:"FT",km:111.98,pt:134.37,wing:"B"},{date:"23-07-2019",country:"IT",loc:"Speikboden",ft:"FT",km:109.92,pt:131.90,wing:"B"}]},
+{rank:86,name:"Hijlko Soepboer",total:412.47,flights:[{date:"05-06-2010",country:"AT",loc:"Trattberg",ft:"FAI",km:107.84,pt:150.98,wing:"D"},{date:"22-07-2012",country:"NL",loc:"Toldijk",ft:"FAI",km:93.66,pt:131.12,wing:"D"},{date:"08-04-2012",country:"NL",loc:"Toldijk",ft:"FF",km:116.69,pt:116.69,wing:"D"}]},
+{rank:87,name:"Jeffrey Griffioen",total:411.96,flights:[{date:"04-05-2023",country:"AT",loc:"Emberger Alm",ft:"FAI",km:89.44,pt:143.09,wing:"B"},{date:"16-07-2013",country:"AT",loc:"Emberger Alm",ft:"FAI",km:88.39,pt:141.42,wing:"B"},{date:"03-07-2021",country:"AT",loc:"Emberger Alm",ft:"FAI",km:86.83,pt:138.93,wing:"B"}]},
+{rank:88,name:"Fred Bleijs",total:402.14,flights:[{date:"08-06-2014",country:"AT",loc:"Stubnerkogel",ft:"FT",km:122.04,pt:170.86,wing:"C"},{date:"19-07-2018",country:"ES",loc:"Peña Negra",ft:"FF",km:118.97,pt:118.98,wing:"C"},{date:"25-05-2014",country:"NL",loc:"Bentelo",ft:"FF",km:112.30,pt:112.30,wing:"C"}]},
+{rank:89,name:"Jos van der Meer",total:400.77,flights:[{date:"01-05-2025",country:"AT",loc:"Emberger Alm",ft:"FAI",km:99.24,pt:158.78,wing:"B"},{date:"04-06-2019",country:"AT",loc:"Emberger Alm",ft:"FAI",km:91.05,pt:127.47,wing:"B"},{date:"23-07-2015",country:"AT",loc:"Emberger Alm",ft:"FAI",km:81.80,pt:114.52,wing:"B"}]},
+{rank:90,name:"Ronald ten Berge",total:399.84,flights:[{date:"25-02-2016",country:"ZA",loc:"Pampoenfontijn",ft:"FT",km:121.35,pt:145.62,wing:"C"},{date:"28-02-2016",country:"ZA",loc:"Piketberg",ft:"FF",km:128.48,pt:128.48,wing:"C"},{date:"23-02-2016",country:"ZA",loc:"Pampoenfontijn",ft:"FF",km:125.74,pt:125.74,wing:"C"}]},
+{rank:91,name:"Mark Schoonhoven",total:398.85,flights:[{date:"30-06-2018",country:"CH",loc:"Fiesch",ft:"FT",km:108.89,pt:152.45,wing:"C"},{date:"04-05-2016",country:"IT",loc:"Feltre",ft:"FT",km:97.60,pt:136.64,wing:"C"},{date:"21-05-2017",country:"NL",loc:"Stegeren",ft:"FT",km:91.47,pt:109.76,wing:"C"}]},
+{rank:92,name:"Marga van Woensel",total:396.65,flights:[{date:"22-10-2016",country:"IN",loc:"Bir Billing",ft:"FT",km:107.53,pt:150.54,wing:"C"},{date:"20-10-2016",country:"IN",loc:"Bir Billing",ft:"FT",km:89.10,pt:124.74,wing:"C"},{date:"27-10-2016",country:"IN",loc:"Bir Billing",ft:"FT",km:86.69,pt:121.37,wing:"C"}]},
+{rank:93,name:"Leontien Kragten",total:396.22,flights:[{date:"11-08-2023",country:"SI",loc:"Kobala",ft:"FT",km:101.64,pt:142.30,wing:"B"},{date:"28-04-2007",country:"AT",loc:"Emberger Alm",ft:"FAI",km:88.18,pt:141.09,wing:"B"},{date:"22-01-2024",country:"CO",loc:"Roldanillo",ft:"FT",km:94.02,pt:112.83,wing:"B"}]},
+{rank:94,name:"Gerard Boersma",total:392.84,flights:[{date:"17-06-2023",country:"NL",loc:"Bentelo",ft:"FF",km:136.02,pt:136.02,wing:"B"},{date:"14-08-2016",country:"CH",loc:"Fiesch",ft:"FT",km:94.74,pt:132.64,wing:"B"},{date:"07-05-2016",country:"CH",loc:"Grindelwald",ft:"FAI",km:77.61,pt:124.18,wing:"B"}]},
+{rank:95,name:"Ruud Oudendijk",total:392.72,flights:[{date:"10-07-2014",country:"US",loc:"Chelan Butte",ft:"FF",km:206.56,pt:206.56,wing:"C"},{date:"11-07-2014",country:"US",loc:"Chelan Butte",ft:"FT",km:82.65,pt:99.18,wing:"C"},{date:"07-06-2015",country:"NL",loc:"Barchem",ft:"FF",km:86.98,pt:86.98,wing:"D"}]},
+{rank:96,name:"Uwe Moss",total:391.74,flights:[{date:"01-09-2012",country:"NL",loc:"Bentelo",ft:"FF",km:148.75,pt:148.74,wing:"C"},{date:"20-05-2011",country:"NL",loc:"Bentelo",ft:"FF",km:135.20,pt:135.20,wing:"Z"},{date:"18-07-2010",country:"NL",loc:"Bentelo",ft:"FF",km:107.80,pt:107.80,wing:"Z"}]},
+{rank:97,name:"Gerard van Rijn",total:391.29,flights:[{date:"21-08-2008",country:"FR",loc:"St. André",ft:"FT",km:100.29,pt:140.41,wing:"C"},{date:"23-04-2026",country:"IT",loc:"Bassano",ft:"FT",km:91.64,pt:128.29,wing:"C"},{date:"03-09-2026",country:"SI",loc:"Kobala",ft:"FT",km:87.56,pt:122.59,wing:"C"}]},
+{rank:98,name:"Ilona Lodder",total:390.22,flights:[{date:"19-10-2018",country:"IN",loc:"Bir Billing",ft:"FT",km:109.41,pt:153.17,wing:"B"},{date:"12-06-2022",country:"SI",loc:"Kobala",ft:"FT",km:102.49,pt:143.49,wing:"B"},{date:"20-01-2022",country:"CO",loc:"Piedechinche",ft:"FT",km:66.83,pt:93.56,wing:"B"}]},
+{rank:99,name:"Dick Waage",total:390.14,flights:[{date:"28-04-2018",country:"IT",loc:"Bassano",ft:"FT",km:101.08,pt:141.51,wing:"C"},{date:"13-07-2020",country:"FR",loc:"Planfait",ft:"FF",km:126.56,pt:126.56,wing:"C"},{date:"27-07-2018",country:"FR",loc:"Planfait",ft:"FF",km:122.08,pt:122.07,wing:"C"}]},
+{rank:100,name:"Jan Meerbeek",total:369.20,flights:[{date:"29-01-2025",country:"CO",loc:"Roldanillo",ft:"FAI",km:82.92,pt:132.66,wing:"C"},{date:"16-01-2025",country:"CO",loc:"Roldanillo",ft:"FAI",km:77.82,pt:124.52,wing:"C"},{date:"29-05-2010",country:"NL",loc:"Toldijk",ft:"FF",km:112.02,pt:112.02,wing:"Z"}]}
+];
+const femalePilots = [
+    "anne mieke stelwagen",
+    "dees van de hoef",
+    "esther dielissen",
+    "eva henneman",
+    "ilona lodder",
+    "jolanda de zeeuw",
+    "karlien engelen",
+    "leontien kragten",
+    "marga van woensel",
+    "nanda walliser",
+    "sanne schouwenburg"
+];
+
+const pilotsData = rawData
+    .map(p => {
+        const exactTotal = Number(p.flights.reduce((sum, f) => sum + f.pt, 0).toFixed(2));
+        const isFemale = femalePilots.includes(p.name.trim().toLowerCase());
+        return { ...p, total: exactTotal, isFemale, podiumBadges: [] };
+    })
+    .sort((a, b) => b.total - a.total)
+    .map((p, idx) => ({ ...p, exactRank: idx + 1 }));
+
+const records = { FAI: 0, FT: 0, FF: 0 };
+const allFlightsByType = { FAI: [], FT: [], FF: [] };
+
+pilotsData.forEach(p => {
+    p.flights.forEach(f => {
+        if (f.km > records[f.ft]) records[f.ft] = f.km;
+        allFlightsByType[f.ft].push(f.km);
+    });
+});
+
+// Sorteer alle afstanden per vluchttype van hoog naar laag voor de exacte categorie-rang
+Object.keys(allFlightsByType).forEach(type => {
+    allFlightsByType[type].sort((a, b) => b - a);
+});
+
+function getFlightCategoryRank(flight) {
+    const rankIndex = allFlightsByType[flight.ft].indexOf(flight.km);
+    return rankIndex >= 0 ? rankIndex + 1 : null;
+}
+
+function formatNum(num) {
+    return num.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getMedals(rank) {
+    if (rank === 1) return '🥇';
+    if (rank === 2) return '🥈';
+    if (rank === 3) return '🥉';
+    return '';
+}
+
+// Bereken Top 3 per categorie en koppel badges aan piloten
+const podiumCategories = [
+    { key: 'FAI', title: 'FAI Triangle', label: 'FAI', unit: 'km' },
+    { key: 'FT', title: 'Flat Triangle', label: 'FT', unit: 'km' },
+    { key: 'FF', title: 'Free Flight', label: 'FF', unit: 'km' },
+    { key: 'WOMEN', title: 'Dames (Top 3)', label: 'Dames', unit: 'pt' }
+];
+
+const podiumResults = {};
+
+podiumCategories.forEach(cat => {
+    let list = [];
+    if (cat.key === 'ALL') {
+        list = [...pilotsData].slice(0, 3).map(p => ({ pilot: p, val: p.total }));
+    } else if (cat.key === 'WOMEN') {
+        list = pilotsData.filter(p => p.isFemale).slice(0, 3).map(p => ({ pilot: p, val: p.total }));
+    } else {
+        list = pilotsData
+            .filter(p => p.flights.some(f => f.ft === cat.key))
+            .map(p => {
+                const maxKm = Math.max(...p.flights.filter(f => f.ft === cat.key).map(f => f.km));
+                return { pilot: p, val: maxKm };
+            })
+            .sort((a, b) => b.val - a.val)
+            .slice(0, 3);
+    }
+
+    podiumResults[cat.key] = list;
+
+    if (['FAI', 'FT', 'FF'].includes(cat.key)) {
+        list.forEach((entry, idx) => {
+            const pos = idx + 1;
+            entry.pilot.podiumBadges.push(getMedals(pos) + ' ' + cat.label + ' #' + pos);
+        });
+    }
+});
+
+function renderPodiumSummary() {
+    const container = document.getElementById('podiumSummary');
+    container.innerHTML = podiumCategories.map(cat => {
+        const rows = podiumResults[cat.key].map((entry, idx) => {
+            const pos = idx + 1;
+            const fem = entry.pilot.isFemale ? ' <span style="color:#c2185b;">♀</span>' : '';
+            return '<div class="podium-item"><span>' + getMedals(pos) + ' ' + entry.pilot.name + fem + '</span>' +
+                '<span class="podium-val">' + formatNum(entry.val) + ' ' + cat.unit + '</span></div>';
+        }).join('');
+        return '<div class="podium-card"><h3>' + cat.title + '</h3>' + rows + '</div>';
+    }).join('');
+}
+
+function isRecord(flight) {
+    return records[flight.ft] > 0 && flight.km === records[flight.ft];
+}
+
+function getRecordLabel(ft) {
+    if (ft === 'FAI') return 'NL RECORD FAI';
+    if (ft === 'FT') return 'NL RECORD FLAT TRIANGLE';
+    return 'NL RECORD FREE FLIGHT';
+}
+
+function renderTable(data, sortBy) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    const isCategorySort = ['FAI', 'FT', 'FF'].includes(sortBy);
+    const isWomenView = sortBy === 'women';
+
+    let highlightTitle = 'Hoogst Scorende Vlucht';
+    let scoreTitle = 'Totaalscore (3 vluchten)';
+
+    if (sortBy === 'FAI') {
+        highlightTitle = 'Langste FAI Triangle';
+        scoreTitle = 'Max. FAI Afstand';
+    } else if (sortBy === 'FT') {
+        highlightTitle = 'Langste Flat Triangle';
+        scoreTitle = 'Max. FT Afstand';
+    } else if (sortBy === 'FF') {
+        highlightTitle = 'Langste Free Flight';
+        scoreTitle = 'Max. FF Afstand';
+    }
+
+    document.getElementById('highlightHeader').textContent = highlightTitle;
+    document.getElementById('scoreHeader').textContent = scoreTitle;
+
+    data.forEach((pilot, index) => {
+        const displayRank = (isCategorySort || isWomenView) ? (index + 1) : pilot.exactRank;
+
+        let candidateFlights = isCategorySort
+            ? pilot.flights.filter(f => f.ft === sortBy)
+            : [...pilot.flights];
+
+        candidateFlights.sort((a, b) => isCategorySort ? b.km - a.km : b.pt - a.pt);
+        const featuredFlight = candidateFlights[0];
+        const hasRecord = pilot.flights.some(isRecord);
+
+        const tr = document.createElement('tr');
+        tr.className = 'pilot-row';
+        tr.dataset.rank = pilot.exactRank;
+
+        const rankClass = displayRank <= 3 ? 'rank-' + displayRank : '';
+        const medal = displayRank <= 3 ? '<span class="medal">' + getMedals(displayRank) + '</span>' : '';
+
+        const mainRecordBadge = isRecord(featuredFlight)
+            ? '<span class="nr-badge">' + getRecordLabel(featuredFlight.ft) + '</span>'
+            : (hasRecord && !isCategorySort ? '<span class="nr-badge">NL RECORD</span>' : '');
+
+        const categoryPodiumHtml = !isCategorySort && pilot.podiumBadges.length > 0
+            ? pilot.podiumBadges.map(b => '<span class="cat-badge">' + b + '</span>').join('')
+            : '';
+
+        const femaleSymbol = pilot.isFemale
+            ? ' <span title="Dames" style="color:#c2185b; font-weight:700;">♀</span>'
+            : '';
+
+        const mainValue = isCategorySort ? formatNum(featuredFlight.km) + ' km' : formatNum(pilot.total) + ' pt';
+
+        tr.innerHTML = '<td class="rank ' + rankClass + '"><span class="toggle-icon">▶</span> ' + medal + '#' + displayRank + '</td>' +
+            '<td class="pilot-name">' + pilot.name + femaleSymbol + categoryPodiumHtml + '</td>' +
+            '<td>' + featuredFlight.loc + ' (' + featuredFlight.country + ') – ' + formatNum(featuredFlight.km) + ' km <span class="badge ft-' + featuredFlight.ft + '">' + featuredFlight.ft + '</span>' + mainRecordBadge + '</td>' +
+            '<td class="total-score">' + mainValue + '</td>';
+
+        const detailsTr = document.createElement('tr');
+        detailsTr.className = 'details-row';
+        detailsTr.id = 'details-' + pilot.exactRank;
+
+        let subRows = pilot.flights.map((f, idx) => {
+            const nrTag = isRecord(f) ? '<span class="nr-badge">' + getRecordLabel(f.ft) + '</span>' : '';
+            const catRank = getFlightCategoryRank(f);
+            const catRankMedal = catRank <= 3 ? getMedals(catRank) + ' ' : '';
+            const catRankTag = (catRank && catRank <= 10) ? '<span class="flight-rank-tag">' + catRankMedal + '#' + catRank + ' ' + f.ft + '</span>' : '';
+
+            return '<tr><td>Vlucht ' + (idx + 1) + '</td><td>' + f.date + '</td><td>' + f.country + ' – ' + f.loc + '</td>' +
+                '<td><span class="badge ft-' + f.ft + '">' + f.ft + '</span>' + catRankTag + nrTag + '</td><td class="num">' + formatNum(f.km) + ' km</td>' +
+                '<td><span class="wing-badge">' + f.wing + '</span></td><td class="num"><strong>' + formatNum(f.pt) + ' pt</strong></td></tr>';
+        }).join('');
+
+        detailsTr.innerHTML = '<td colspan="4"><table class="sub-table"><thead><tr>' +
+            '<th>#</th><th>Datum</th><th>Land & Locatie</th><th>Type & Classering</th><th class="num">Afstand</th><th>Scherm</th><th class="num">Punten</th>' +
+            '</tr></thead><tbody>' + subRows + '</tbody></table></td>';
+
+        tr.addEventListener('click', () => {
+            tr.classList.toggle('open');
+            detailsTr.classList.toggle('visible');
+        });
+        tbody.appendChild(tr);
+        tbody.appendChild(detailsTr);
+    });
+}
+
+function toggleAll(expand) {
+    document.querySelectorAll('.pilot-row').forEach(row => {
+        const details = document.getElementById('details-' + row.dataset.rank);
+        row.classList.toggle('open', expand);
+        details.classList.toggle('visible', expand);
+    });
+}
+
+function updateView() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const wing = document.getElementById('wingFilter').value;
+    const sortBy = document.getElementById('sortSelect').value;
+    const isCategorySort = ['FAI', 'FT', 'FF'].includes(sortBy);
+    const isWomenView = sortBy === 'women';
+
+    let filtered = pilotsData.filter(pilot => {
+        const matchesText = pilot.name.toLowerCase().includes(query) ||
+            pilot.flights.some(f => f.loc.toLowerCase().includes(query) || f.country.toLowerCase().includes(query));
+        const matchesWing = !wing || pilot.flights.some(f => f.wing === wing);
+        const matchesCategory = !isCategorySort || pilot.flights.some(f => f.ft === sortBy);
+        const matchesGender = !isWomenView || pilot.isFemale;
+        return matchesText && matchesWing && matchesCategory && matchesGender;
+    });
+
+    if (isCategorySort) {
+        filtered = [...filtered].sort((a, b) => {
+            const maxA = Math.max(...a.flights.filter(f => f.ft === sortBy).map(f => f.km));
+            const maxB = Math.max(...b.flights.filter(f => f.ft === sortBy).map(f => f.km));
+            return maxB - maxA;
+        });
+    } else {
+        filtered = [...filtered].sort((a, b) => a.exactRank - b.exactRank);
+    }
+
+    renderTable(filtered, sortBy);
+}
+
+renderPodiumSummary();
+document.getElementById('searchInput').addEventListener('input', updateView);
+document.getElementById('wingFilter').addEventListener('change', updateView);
+document.getElementById('sortSelect').addEventListener('change', updateView);
+updateView();
+</script>
+</body>
+</html>
