@@ -404,7 +404,7 @@ podiumCategories.forEach(cat => {
 
     podiumResults[cat.key] = list;
 
-    if (['FAI', 'FT', 'FF'].includes(cat.key)) {
+    if (['FAI', 'FT', 'FF', 'WOMEN'].includes(cat.key)) {
         list.forEach((entry, idx) => {
             const pos = idx + 1;
             entry.pilot.podiumBadges.push(getMedals(pos) + ' ' + cat.label + ' #' + pos);
