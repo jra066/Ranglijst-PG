@@ -863,8 +863,7 @@ function openHallOfFame() {
         const formatMainCell = (champ, showFemaleTag) => {
             if (!champ) return '<span style="color:#94a3b8;font-style:italic;">Geen vluchten geregistreerd</span>';
             const fem = (showFemaleTag && champ.pilot.isFemale) ? ' <span style="color:#c2185b;">♀</span>' : '';
-            const link = champ.best ? renderXcIcon(getFlightUrl(champ.best), 'Beste vlucht van seizoen bekijken') : '';
-            return '<strong>🥇 ' + champ.pilot.name + '</strong>' + fem + link +
+            return '<strong>' + champ.pilot.name + '</strong>' + fem +
                 '<div style="font-size:0.82rem;color:#475569;">' + formatNum(champ.total) + ' pt (top ' + Math.min(6, champ.count) + ') · Beste: ' + champ.best.loc + ' (' + formatNum(champ.best.km) + ' km)</div>';
         };
 
@@ -873,9 +872,8 @@ function openHallOfFame() {
             return list.map((entry, idx) => {
                 const pos = idx + 1;
                 const fem = (showFemaleTag && entry.pilot.isFemale) ? ' <span style="color:#c2185b;">♀</span>' : '';
-                const link = entry.best ? renderXcIcon(getFlightUrl(entry.best), 'Beste vlucht bekijken') : '';
                 return '<div style="padding:5px 0; border-bottom:1px dashed #e2e8f0;">' +
-                    '<strong>' + getMedals(pos) + ' #' + pos + ' ' + entry.pilot.name + '</strong>' + fem + link +
+                    '<strong>' + getMedals(pos) + ' #' + pos + ' ' + entry.pilot.name + '</strong>' + fem +
                     '<div style="font-size:0.8rem;color:#475569;margin-left:22px;">' + formatNum(entry.total) + ' pt (top ' + Math.min(6, entry.count) + ') · Beste: ' + entry.best.loc + ' (' + formatNum(entry.best.km) + ' km)</div>' +
                     '</div>';
             }).join('');
