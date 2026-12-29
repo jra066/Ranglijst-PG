@@ -181,7 +181,7 @@
     </header>
     <div id="podiumSummary" class="podium-grid"></div>
     <div class="controls">
-        <input type="text" id="searchInput" placeholder="Zoek op pilootnaam of vlieglocatie...">
+        <input type="text" id="searchInput" placeholder="Zoek op piloot of locatie...">
         <select id="sortSelect">
             <option value="total">Sorteer op: Totaalscore (Algemeen)</option>
             <option value="best_flight">Sorteer op: Hoogst scorende vlucht (pt)</option>
@@ -189,6 +189,9 @@
             <option value="FAI">Sorteer op: Langste FAI Triangle</option>
             <option value="FT">Sorteer op: Langste Flat Triangle</option>
             <option value="FF">Sorteer op: Langste Free Flight</option>
+        </select>
+        <select id="xcYearFilter">
+            <option value="">Alle XContest-jaren</option>
         </select>
         <select id="locationFilter">
             <option value="">Alle startplekken (Locaties)</option>
@@ -201,10 +204,12 @@
             <option value="Z">Klasse Z (CCC/Open)</option>
             <option value="T">Tandem (T)</option>
         </select>
-        <button onclick="toggleAll(true)">Alles uitklappen</button>
+        <button onclick="openHallOfFame()" style="background:#0f4c81; color:#fff; font-weight:600; border-color:#0f4c81;">🏆 Hall of Fame</button>
+        <button onclick="toggleAll(true)" style="margin-left: auto;">Alles uitklappen</button>
         <button onclick="toggleAll(false)">Alles inklappen</button>
     </div>
     <div id="locationPodium" class="podium-grid" style="display:none;"></div>
+    <div id="periodNotice" style="display:none; background:#fff8e1; border:1px solid #ffe082; color:#7c4a03; border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:0.86rem;"></div>
     <div class="table-wrapper">
         <table id="rankingTable">
             <thead>
@@ -437,6 +442,28 @@ function formatNum(num) {
     return num.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function parseFlightDate(dStr) {
+    const [d, m, y] = dStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+function getCalendarYear(dStr) {
+    return dStr.split('-')[2];
+}
+
+function getXContestYear(dStr) {
+    const [d, m, y] = dStr.split('-').map(Number);
+    if (y <= 2019) return String(y);
+    return String(m >= 10 ? y + 1 : y);
+}
+
+function getXContestPeriodLabel(yr) {
+    const numYr = Number(yr);
+    if (numYr <= 2019) return '1 jan ' + yr + ' – 31 dec ' + yr;
+    if (numYr === 2020) return '1 jan 2020 – 30 sep 2020';
+    return '1 okt ' + (numYr - 1) + ' – 30 sep ' + yr;
+}
+
 function getMedals(rank) {
     if (rank === 1) return '🥇';
     if (rank === 2) return '🥈';
@@ -501,6 +528,7 @@ function getRecordLabel(ft) {
     if (ft === 'FT') return 'NL RECORD FLAT TRIANGLE';
     return 'NL RECORD FREE FLIGHT';
 }
+
 const locationSelect = document.getElementById('locationFilter');
 if (locationSelect && locationSelect.options.length <= 1) {
     const uniqueLocations = [...new Set(
@@ -512,6 +540,17 @@ if (locationSelect && locationSelect.options.length <= 1) {
         opt.value = loc;
         opt.textContent = 'Startplek: ' + loc;
         locationSelect.appendChild(opt);
+    });
+}
+
+const xcYearSelect = document.getElementById('xcYearFilter');
+if (xcYearSelect) {
+    const xcYears = [...new Set(pilotsData.flatMap(p => p.allFlights.map(f => getXContestYear(f.date))))].sort((a, b) => b - a);
+    xcYears.forEach(y => {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = 'XContest ' + y + ' (' + getXContestPeriodLabel(y) + ')';
+        xcYearSelect.appendChild(opt);
     });
 }
 
@@ -586,6 +625,8 @@ function renderFlightModeTable(flightItems, sortBy, selectedLoc) {
     else if (selectedLoc) label = 'Alle Vluchten (' + selectedLoc + ')';
     else if (['FAI', 'FT', 'FF'].includes(sortBy)) label = 'Vluchten – ' + sortBy;
     else if (sortBy === 'best_flight') label = 'Alle Topvluchten';
+    else if (sortBy === 'date_desc') label = 'Vluchten (Nieuw → Oud)';
+    else if (sortBy === 'date_asc') label = 'Vluchten (Oud → Nieuw)';
 
     document.getElementById('highlightHeader').textContent = label + ' (Datum • Locatie • Afstand • Klasse)';
     document.getElementById('scoreHeader').textContent = 'Punten (Pt)';
@@ -607,7 +648,6 @@ function renderFlightModeTable(flightItems, sortBy, selectedLoc) {
         const catRank = getFlightCategoryRank(f);
         const catRankMedal = catRank <= 3 ? getMedals(catRank) + ' ' : '';
         const catRankTag = (catRank && catRank <= 10) ? '<span class="flight-rank-tag">' + catRankMedal + '#' + catRank + ' ' + f.ft + '</span>' : '';
-        const flightUrl = getFlightUrl(f);
         const xLink = renderXcIcon(getFlightUrl(f));
 
         tr.innerHTML = '<td class="rank ' + rankClass + '">' + medal + '#' + displayRank + '</td>' +
@@ -618,18 +658,18 @@ function renderFlightModeTable(flightItems, sortBy, selectedLoc) {
             '<span class="wing-badge">' + f.wing + '</span>' + catRankTag + nrTag + xLink + '</td>' +
             '<td class="total-score">' + formatNum(f.pt) + ' pt</td>';
 
-        tbody.appendChild(tr);
-    });
+tbody.appendChild(tr);
+});
 }
-
 function renderPilotModeTable(data) {
     const tbody = document.getElementById('tableBody');
     tbody.innerHTML = '';
 
     const isWomenView = document.getElementById('sortSelect').value === 'women';
+    const isXcYearActive = Boolean(document.getElementById('xcYearFilter')?.value);
 
     document.getElementById('highlightHeader').textContent = 'Hoogst Scorende Vlucht';
-    document.getElementById('scoreHeader').textContent = 'Totaalscore (3 vluchten)';
+    document.getElementById('scoreHeader').textContent = isXcYearActive ? 'Totaalscore (6 vluchten)' : 'Totaalscore (3 vluchten)';
 
     data.forEach((pilot, index) => {
         const displayRank = isWomenView ? (index + 1) : pilot.exactRank;
@@ -653,8 +693,6 @@ function renderPilotModeTable(data) {
             : '';
 
         const femaleSymbol = pilot.isFemale ? ' <span title="Dames" style="color:#c2185b; font-weight:700;">♀</span>' : '';
-
-        const featuredUrl = getFlightUrl(featuredFlight);
         const featuredLink = renderXcIcon(getFlightUrl(featuredFlight), 'Topvlucht bekijken op XContest');
 
         tr.innerHTML = '<td class="rank ' + rankClass + '"><span class="toggle-icon">▶</span> ' + medal + '#' + displayRank + '</td>' +
@@ -672,7 +710,6 @@ function renderPilotModeTable(data) {
             const catRankMedal = catRank <= 3 ? getMedals(catRank) + ' ' : '';
             const catRankTag = (catRank && catRank <= 10) ? '<span class="flight-rank-tag">' + catRankMedal + '#' + catRank + ' ' + f.ft + '</span>' : '';
             const rowClass = isRecord(f) ? ' class="record-row"' : '';
-            const flightUrl = getFlightUrl(f);
             const linkCell = renderXcIcon(getFlightUrl(f)) || '-';
 
             return '<tr' + rowClass + '><td>Vlucht ' + (idx + 1) + '</td><td>' + f.date + '</td><td>' + f.country + ' – ' + f.loc + '</td>' +
@@ -709,15 +746,38 @@ function updateView() {
     const wing = document.getElementById('wingFilter').value;
     const locEl = document.getElementById('locationFilter');
     const selectedLoc = locEl ? locEl.value : '';
+    const selectedYear = document.getElementById('yearFilter')?.value || '';
+    const selectedXcYear = document.getElementById('xcYearFilter')?.value || '';
     const sortBy = document.getElementById('sortSelect').value;
 
     const isCategorySort = ['FAI', 'FT', 'FF'].includes(sortBy);
     const isBestFlightSort = sortBy === 'best_flight';
+    const isDateSort = ['date_desc', 'date_asc'].includes(sortBy);
     const isWomenView = sortBy === 'women';
     const isLocFilter = Boolean(selectedLoc);
-    const isFlightMode = isCategorySort || isBestFlightSort || isLocFilter;
+    const isFlightMode = isCategorySort || isBestFlightSort || isDateSort || isLocFilter;
 
     renderLocationPodium(selectedLoc);
+
+    const noticeEl = document.getElementById('periodNotice');
+    if (noticeEl) {
+        if (selectedXcYear) {
+            noticeEl.style.display = 'block';
+            noticeEl.innerHTML = '<strong>ℹ️ Indicatieve seizoensstand (XContest ' + selectedXcYear + '):</strong> Berekend op basis van de top 6 vluchten uit deze Eeuwige Ranglijst-dataset (' + getXContestPeriodLabel(selectedXcYear) + '). Omdat niet álle XContest-vluchten per jaar zijn opgenomen, kan deze stand afwijken van het officiële jaarklassement op XContest.';
+        } else if (selectedYear) {
+            noticeEl.style.display = 'block';
+            noticeEl.innerHTML = '<strong>ℹ️ Indicatieve jaarstand (' + selectedYear + '):</strong> Berekend op basis van de top 3 vluchten in kalenderjaar ' + selectedYear + ' uit deze Eeuwige Ranglijst-dataset.';
+        } else {
+            noticeEl.style.display = 'none';
+            noticeEl.innerHTML = '';
+        }
+    }
+
+    const matchesYearFilter = (f) => {
+        if (selectedYear && getCalendarYear(f.date) !== selectedYear) return false;
+        if (selectedXcYear && getXContestYear(f.date) !== selectedXcYear) return false;
+        return true;
+    };
 
     if (isFlightMode) {
         let flightList = [];
@@ -729,32 +789,150 @@ function updateView() {
                 const matchesLoc = !isLocFilter || f.loc.trim() === selectedLoc;
                 const matchesCat = !isCategorySort || f.ft === sortBy;
 
-                if (matchesText && matchesWing && matchesLoc && matchesCat) {
+                if (matchesText && matchesWing && matchesLoc && matchesCat && matchesYearFilter(f)) {
                     flightList.push({ pilot, flight: f });
                 }
             });
         });
 
-        flightList.sort((a, b) => b.flight.pt - a.flight.pt);
+        if (sortBy === 'date_desc') {
+            flightList.sort((a, b) => parseFlightDate(b.flight.date) - parseFlightDate(a.flight.date));
+        } else if (sortBy === 'date_asc') {
+            flightList.sort((a, b) => parseFlightDate(a.flight.date) - parseFlightDate(b.flight.date));
+        } else {
+            flightList.sort((a, b) => b.flight.pt - a.flight.pt);
+        }
+
         renderFlightModeTable(flightList, sortBy, selectedLoc);
     } else {
-        let filtered = top100Pilots.filter(pilot => {
+        const hasPeriodFilter = Boolean(selectedYear || selectedXcYear);
+        const maxFlightsCount = selectedXcYear ? 6 : 3;
+        let periodPilots = pilotsData.map(p => {
+            const validFlights = p.allFlights.filter(f => matchesYearFilter(f) && (!wing || f.wing === wing));
+            const topFlights = [...validFlights].sort((a, b) => b.pt - a.pt).slice(0, maxFlightsCount);
+            const total = Number(topFlights.reduce((s, f) => s + f.pt, 0).toFixed(2));
+            return { ...p, flights: topFlights, total };
+        }).filter(p => p.flights.length > 0);
+
+        periodPilots.sort((a, b) => b.total - a.total);
+        periodPilots = periodPilots.map((p, idx) => ({
+            ...p,
+            exactRank: hasPeriodFilter ? (idx + 1) : p.exactRank
+        }));
+
+        if (!hasPeriodFilter && !wing) {
+            periodPilots = periodPilots.slice(0, 100);
+        }
+
+        const filtered = periodPilots.filter(pilot => {
             const matchesText = !query || pilot.name.toLowerCase().includes(query) ||
                 pilot.flights.some(f => f.loc.toLowerCase().includes(query) || f.country.toLowerCase().includes(query));
-            const matchesWing = !wing || pilot.flights.some(f => f.wing === wing);
             const matchesGender = !isWomenView || pilot.isFemale;
-            return matchesText && matchesWing && matchesGender;
+            return matchesText && matchesGender;
         });
 
-        filtered.sort((a, b) => a.exactRank - b.exactRank);
         renderPilotModeTable(filtered);
     }
 }
 
+function openHallOfFame() {
+    const now = new Date();
+    const currentXcYear = String(now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear());
+    const xcYears = [...new Set(pilotsData.flatMap(p => p.allFlights.map(f => getXContestYear(f.date))))]
+        .filter(yr => yr !== currentXcYear)
+        .sort((a, b) => b - a);
+
+    const rowsHtml = xcYears.map(yr => {
+        const calcTop3 = (onlyWomen) => {
+            return pilotsData
+                .filter(p => onlyWomen ? p.isFemale : !p.isFemale)
+                .map(p => {
+                    const seasonFlights = p.allFlights.filter(f => getXContestYear(f.date) === yr);
+                    const top6 = [...seasonFlights].sort((a, b) => b.pt - a.pt).slice(0, 6);
+                    const total = Number(top6.reduce((s, f) => s + f.pt, 0).toFixed(2));
+                    return { pilot: p, total, best: top6[0] || null, count: seasonFlights.length };
+                })
+                .filter(x => x.count > 0)
+                .sort((a, b) => b.total - a.total)
+                .slice(0, 3);
+        };
+
+        const menTop3 = calcTop3(false);
+        const womenTop3 = calcTop3(true);
+
+        const formatMainCell = (champ) => {
+            if (!champ) return '<span style="color:#94a3b8;font-style:italic;">Geen vluchten geregistreerd</span>';
+            const link = champ.best ? renderXcIcon(getFlightUrl(champ.best), 'Beste vlucht van seizoen bekijken') : '';
+            return '<strong>🥇 ' + champ.pilot.name + '</strong>' + link +
+                '<div style="font-size:0.82rem;color:#475569;">' + formatNum(champ.total) + ' pt (top ' + Math.min(6, champ.count) + ') · Beste: ' + champ.best.loc + ' (' + formatNum(champ.best.km) + ' km)</div>';
+        };
+
+        const formatPodiumList = (list) => {
+            if (!list.length) return '<span style="color:#94a3b8;font-style:italic;">Geen vluchten geregistreerd</span>';
+            return list.map((entry, idx) => {
+                const pos = idx + 1;
+                const link = entry.best ? renderXcIcon(getFlightUrl(entry.best), 'Beste vlucht bekijken') : '';
+                return '<div style="padding:5px 0; border-bottom:1px dashed #e2e8f0;">' +
+                    '<strong>' + getMedals(pos) + ' #' + pos + ' ' + entry.pilot.name + '</strong>' + link +
+                    '<div style="font-size:0.8rem;color:#475569;margin-left:22px;">' + formatNum(entry.total) + ' pt (top ' + Math.min(6, entry.count) + ') · Beste: ' + entry.best.loc + ' (' + formatNum(entry.best.km) + ' km)</div>' +
+                    '</div>';
+            }).join('');
+        };
+
+        return '<tr class="season-row" onclick="toggleSeason(\'' + yr + '\')">' +
+            '<td style="font-weight:700;color:#0f4c81;white-space:nowrap;"><span class="arrow" id="arrow-' + yr + '">▶</span> XContest ' + yr + '<div style="font-size:0.75rem;font-weight:400;color:#64748b;margin-left:16px;">' + getXContestPeriodLabel(yr) + '</div></td>' +
+            '<td>' + formatMainCell(menTop3[0]) + '</td>' +
+            '<td>' + formatMainCell(womenTop3[0]) + '</td>' +
+            '</tr>' +
+            '<tr class="details-row" id="details-' + yr + '">' +
+            '<td style="background:#f8fbfd;font-size:0.8rem;color:#64748b;font-weight:600;">Top 3 Seizoen</td>' +
+            '<td style="background:#f8fbfd;">' + formatPodiumList(menTop3) + '</td>' +
+            '<td style="background:#f8fbfd;">' + formatPodiumList(womenTop3) + '</td>' +
+            '</tr>';
+    }).join('');
+
+    const win = window.open('', '_blank', 'width=980,height=760,scrollbars=yes');
+    win.document.write(
+        '<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8">' +
+        '<title>Hall of Fame – Nederlandse XC Paragliding Kampioenen per XContest-jaar</title>' +
+        '<style>' +
+        'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f7f9; color: #2c3e50; padding: 24px; margin: 0; }' +
+        '.wrap { max-width: 920px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); overflow: hidden; }' +
+        'header { background: #0f4c81; color: #fff; padding: 22px 26px; }' +
+        'header h1 { margin: 0 0 6px 0; font-size: 1.45rem; }' +
+        'header p { margin: 0; font-size: 0.9rem; opacity: 0.92; line-height: 1.45; }' +
+        'table { width: 100%; border-collapse: collapse; text-align: left; }' +
+        'th { background: #e8f1f8; color: #0f4c81; padding: 12px 16px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; }' +
+        'td { padding: 13px 16px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }' +
+        'tr.season-row { cursor: pointer; transition: background 0.15s; }' +
+        'tr.season-row:hover { background: #f1f7fc; }' +
+        'tr.details-row { display: none; }' +
+        'tr.details-row.open { display: table-row; }' +
+        '.arrow { display: inline-block; width: 14px; font-size: 0.78rem; color: #64748b; transition: transform 0.2s; }' +
+        '.arrow.open { transform: rotate(90deg); }' +
+        '</style></head><body>' +
+        '<div class="wrap"><header>' +
+        '<h1>🏆 (Work in Progress) Hall of Fame – Nederlands XC Kampioenen per Seizoen</h1>' +
+        '<p>Gebaseerd op de top 6 vluchten per XContest-seizoen uit deze Eeuwige Ranglijst-dataset. Klik op een seizoen voor de volledige Top 3. Omdat hierin alleen een selectie van topvluchten is opgenomen en nog niet álle XContest-vluchten per jaar, dient dit overzicht als indicatie en kan het afwijken van de officiële jaarstanden op XContest.</p>' +
+        '</header><table><thead><tr>' +
+        '<th>Seizoen</th><th>🥇 Heren Kampioen</th><th>🥇 Dames Kampioen <span style="color:#c2185b;">♀</span></th>' +
+        '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+        '<scr' + 'ipt>' +
+        'function toggleSeason(yr) {' +
+        '  const row = document.getElementById("details-" + yr);' +
+        '  const arrow = document.getElementById("arrow-" + yr);' +
+        '  if (row) row.classList.toggle("open");' +
+        '  if (arrow) arrow.classList.toggle("open");' +
+        '}' +
+        '</scr' + 'ipt></body></html>'
+    );
+    win.document.close();
+}
 renderPodiumSummary();
 document.getElementById('searchInput').addEventListener('input', updateView);
 document.getElementById('wingFilter').addEventListener('change', updateView);
 if (locationSelect) locationSelect.addEventListener('change', updateView);
+if (xcYearSelect) xcYearSelect.addEventListener('change', updateView);
 document.getElementById('sortSelect').addEventListener('change', updateView);
 updateView();
 </script>
