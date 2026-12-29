@@ -767,7 +767,7 @@ function updateView() {
     if (noticeEl) {
         if (selectedXcYear) {
             noticeEl.style.display = 'block';
-            noticeEl.innerHTML = '<strong>ℹ️ Indicatieve seizoensstand (XContest ' + selectedXcYear + '):</strong> Berekend op basis van de top 6 vluchten uit deze Eeuwige Ranglijst-dataset (' + getXContestPeriodLabel(selectedXcYear) + '). Omdat niet álle XContest-vluchten per jaar zijn opgenomen, kan deze stand voor de klassementen van vóór 2020 afwijken van het officiële jaarklassement op XContest.';
+            noticeEl.innerHTML = '<strong>ℹ️ Indicatieve seizoensstand (XContest ' + selectedXcYear + '):</strong> Berekend op basis van de top 6 vluchten uit deze Eeuwige Ranglijst-dataset (' + getXContestPeriodLabel(selectedXcYear) + '). Omdat niet álle XContest-vluchten per jaar zijn opgenomen, kan deze stand afwijken van het officiële jaarklassement op XContest.';
         } else if (selectedYear) {
             noticeEl.style.display = 'block';
             noticeEl.innerHTML = '<strong>ℹ️ Indicatieve jaarstand (' + selectedYear + '):</strong> Berekend op basis van de top 3 vluchten in kalenderjaar ' + selectedYear + ' uit deze Eeuwige Ranglijst-dataset.';
@@ -913,7 +913,7 @@ function openHallOfFame() {
         '</style></head><body>' +
         '<div class="wrap"><header>' +
         '<h1>🏆 (Work in Progress) Hall of Fame – Nederlands XC Kampioenen per Seizoen</h1>' +
-        '<p>Gebaseerd op de top 6 vluchten per XContest-seizoen uit deze Eeuwige Ranglijst-dataset. Klik op een seizoen voor de volledige Top 3. Omdat hierin alleen een selectie van topvluchten is opgenomen, dient dit overzicht als indicatie en kan voor de jaren vóór 2020 afwijken van de officiële jaarstanden van XContest.</p>' + 
+        '<p>Gebaseerd op de top 6 vluchten per XContest-seizoen uit deze Eeuwige Ranglijst-dataset. Klik op een seizoen voor de volledige Top 3. Omdat hierin alleen een selectie van topvluchten is opgenomen, dient dit overzicht als indicatie en kan afwijken van de officiële jaarstanden van XContest.</p>' + 
         '</header><table><thead><tr>' +
         '<th>Seizoen</th><th>🥇 Overall Kampioen (Heren &amp; Dames)</th><th>🥇 Dames Kampioen <span style="color:#c2185b;">♀</span></th>' +
         '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
