@@ -803,7 +803,7 @@ function updateView() {
             flightList.sort((a, b) => b.flight.pt - a.flight.pt);
         }
 
-        renderFlightModeTable(flightList, sortBy, selectedLoc);
+        renderFlightModeTable(flightList.slice(0, 100), sortBy, selectedLoc);
     } else {
         const hasPeriodFilter = Boolean(selectedYear || selectedXcYear);
         const maxFlightsCount = selectedXcYear ? 6 : 3;
@@ -817,19 +817,15 @@ function updateView() {
         periodPilots.sort((a, b) => b.total - a.total);
         periodPilots = periodPilots.map((p, idx) => ({
             ...p,
-            exactRank: hasPeriodFilter ? (idx + 1) : p.exactRank
+            exactRank: idx + 1
         }));
-
-        if (!hasPeriodFilter && !wing) {
-            periodPilots = periodPilots.slice(0, 100);
-        }
 
         const filtered = periodPilots.filter(pilot => {
             const matchesText = !query || pilot.name.toLowerCase().includes(query) ||
                 pilot.flights.some(f => f.loc.toLowerCase().includes(query) || f.country.toLowerCase().includes(query));
             const matchesGender = !isWomenView || pilot.isFemale;
             return matchesText && matchesGender;
-        });
+        }).slice(0, 100);
 
         renderPilotModeTable(filtered);
     }
