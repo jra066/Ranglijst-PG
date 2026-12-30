@@ -767,7 +767,7 @@ function updateView() {
     if (noticeEl) {
         if (selectedXcYear) {
             noticeEl.style.display = 'block';
-            noticeEl.innerHTML = '<strong>ℹ️ Indicatieve seizoensstand (XContest ' + selectedXcYear + '):</strong> Berekend op basis van de top 6 vluchten uit deze Eeuwige Ranglijst-dataset (' + getXContestPeriodLabel(selectedXcYear) + '). Omdat niet álle XContest-vluchten per jaar zijn opgenomen, kan deze stand afwijken van het officiële jaarklassement op XContest.';
+            noticeEl.innerHTML = '<strong>ℹ️ Indicatieve seizoensstand (XContest ' + selectedXcYear + '):</strong> Berekend op basis van de topvluchten uit deze Eeuwige Ranglijst-dataset (' + getXContestPeriodLabel(selectedXcYear) + '). Omdat niet álle XContest-vluchten per jaar zijn opgenomen, kan deze stand afwijken van het officiële jaarklassement op XContest.';
         } else if (selectedYear) {
             noticeEl.style.display = 'block';
             noticeEl.innerHTML = '<strong>ℹ️ Indicatieve jaarstand (' + selectedYear + '):</strong> Berekend op basis van de top 3 vluchten in kalenderjaar ' + selectedYear + ' uit deze Eeuwige Ranglijst-dataset.';
