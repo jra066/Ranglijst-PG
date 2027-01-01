@@ -210,6 +210,7 @@
             <option value="T">Tandem (T)</option>
         </select>
         <button onclick="openHallOfFame()" style="background:#0f4c81; color:#fff; font-weight:600; border-color:#0f4c81;">🏆 Hall of Fame</button>
+        <button onclick="openSpotsMap('world')" style="background:#2b5c8f; color:#fff; font-weight:600; border-color:#2b5c8f;">🌍 Wereldkaart</button>
         <button onclick="toggleAll(true)" style="margin-left: auto;">Alles uitklappen</button>
         <button onclick="toggleAll(false)">Alles inklappen</button>
     </div>
@@ -940,6 +941,283 @@ function openHallOfFame() {
     );
     win.document.close();
 }
+const spotCoords = {
+    "Adler Lounge": [47.0686, 12.6606],
+    "Ager": [42.0439, 0.7444],
+    "Agér": [42.0439, 0.7444],
+    "Aiguebelette": [45.5567, 5.8333],
+    "Almen": [52.1636, 6.2986],
+    "Altes Lager": [52.0086, 12.9897],
+    "Andenne": [50.4883, 5.0958],
+    "Andrate": [45.5297, 7.8781],
+    "Ansermanuevo": [4.7972, -75.9936],
+    "Antholz": [46.8856, 12.1558],
+    "Arroyomolinos de Leon": [38.0267, -6.4258],
+    "Bassano": [45.8239, 11.7789],
+    "Barchem": [52.1264, 6.4439],
+    "Barßel": [53.1683, 7.7467],
+    "Beilen": [52.8594, 6.5125],
+    "Bellwald": [46.4239, 8.1581],
+    "Beltrum": [52.0692, 6.5619],
+    "Bentelo": [52.2239, 6.6856],
+    "Bergies": [44.2889, 5.6514],
+    "Bernadia": [46.2383, 13.2683],
+    "Berghof": [47.2756, 12.4167],
+    "Bir Billing": [32.0583, 76.7436],
+    "Bisanne": [45.7519, 6.5067],
+    "Brauneck": [47.6656, 11.5258],
+    "Bruinehaar": [52.4583, 6.7219],
+    "Brunni": [46.8439, 8.4239],
+    "Carnarvon": [-30.9683, 22.1283],
+    "Cassons": [46.8756, 9.2758],
+    "Cerro Arco": [-32.8458, -68.9381],
+    "Chabre": [44.2856, 5.7689],
+    "Chelan Butte": [47.8083, -120.0339],
+    "Cimetta": [46.2006, 8.7919],
+    "Coesfeld Gaupel": [51.9583, 7.1258],
+    "Col d'Izoard": [44.8206, 6.7356],
+    "Col de Bleine": [43.8083, 6.8139],
+    "Col de l'Arpettaz": [45.8056, 6.4839],
+    "Col de la Forclaz": [45.8139, 6.2458],
+    "Col du Fer": [45.0683, 6.5683],
+    "Col Rodella": [46.4956, 11.7519],
+    "Coo": [50.3939, 5.8758],
+    "Cornizzolo": [45.8339, 9.3056],
+    "Dasklip": [-32.9056, 19.0439],
+    "De Aar": [-30.6506, 24.0125],
+    "Dent de Crolles": [45.3139, 5.8581],
+    "Digne Les Bains": [44.1139, 6.2356],
+    "Disentis": [46.7056, 8.8519],
+    "Drumont": [47.9056, 6.9189],
+    "Du Toits Plato": [-33.7258, 19.1683],
+    "El Peñon": [19.0556, -100.1339],
+    "El Yelmo": [38.2556, -2.6683],
+    "Elsen": [52.2583, 6.5356],
+    "Emberger Alm": [46.7756, 13.1519],
+    "Fanas": [46.9939, 9.6758],
+    "Feltre": [46.0583, 11.8683],
+    "Fiesch": [46.4189, 8.1139],
+    "Fort de la Platte": [45.6258, 6.7519],
+    "Gemona": [46.2839, 13.1558],
+    "Getelo": [52.4683, 6.8258],
+    "Golf course": [32.0439, 76.7258],
+    "Golzentipp": [46.7339, 12.4856],
+    "Gourdon": [43.7206, 6.9781],
+    "Grindelwald": [46.6583, 8.0519],
+    "Helgisberg": [46.7583, 7.6258],
+    "Hochfelln": [47.7639, 12.5581],
+    "Hohfluh": [46.7439, 8.1856],
+    "Houten": [52.0283, 5.1683],
+    "Info Fiesch": [46.4189, 8.1139],
+    "Jaragua": [-26.4856, -49.1189],
+    "Juan": [-31.5339, -68.5381],
+    "Kakamas Airfield": [-28.7683, 20.6189],
+    "Kardoesie": [-32.6339, 19.0189],
+    "Khao Sadao": [14.6583, 101.4189],
+    "Khingar": [28.8139, 83.8519],
+    "Kilima": [-3.0856, 37.6519],
+    "Kobala": [46.1819, 13.7819],
+    "Kominite": [42.6583, 23.2683],
+    "Konyavo": [42.3339, 22.8356],
+    "Kössen": [47.6583, 12.4356],
+    "Kruševo": [41.3689, 21.2489],
+    "La Clusaz": [45.9056, 6.4258],
+    "La Grana Martos": [37.7139, -3.9683],
+    "La Lastra del Cano": [40.3856, -5.5189],
+    "Lai Alv": [46.6683, 9.3356],
+    "Larouco": [41.7856, -7.7189],
+    "Le Méruz": [45.6683, 6.0189],
+    "Le Revard": [45.6819, 5.9758],
+    "Les Richards": [44.7856, 5.5189],
+    "Létanne": [49.5439, 5.0856],
+    "Lijak": [45.9639, 13.7239],
+    "Lijar": [36.9056, -5.3919],
+    "Madrisa": [46.9258, 9.8683],
+    "Mander": [52.4439, 6.8356],
+    "Manilla": [-30.6789, 150.6139],
+    "Markelo": [52.2339, 6.4956],
+    "Marlens": [45.7856, 6.3458],
+    "Mattstock": [47.1706, 9.1356],
+    "Méruz": [45.6683, 6.0189],
+    "Mont Lachat": [45.9083, 6.4581],
+    "Monte Dolada": [46.1856, 12.3356],
+    "Montlambert": [45.5683, 6.0683],
+    "Motta Naluns": [46.8139, 10.2683],
+    "Mount 7": [51.2856, -116.8683],
+    "Mrzli Vrh": [46.2056, 13.7139],
+    "Mt Elliot": [-36.1856, 147.9683],
+    "Niederwiler": [47.5583, 8.8856],
+    "Niesen": [46.6458, 7.6519],
+    "Niesen-2280": [46.6458, 7.6519],
+    "Norma": [41.5856, 12.9683],
+    "nortmoor": [53.2339, 7.5683],
+    "Ogassa": [42.2683, 2.2683],
+    "Op het Eiland": [51.9056, 5.6189],
+    "Oppenau": [48.4856, 8.1683],
+    "Pampoenfontijn": [-32.9189, 19.0139],
+    "Panarotta": [46.0439, 11.3189],
+    "Panchgani": [17.9258, 73.8056],
+    "Pedro Bernardo": [40.2556, -4.9056],
+    "Pegalajar": [37.7339, -3.6519],
+    "Peña Negra": [40.4258, -5.3189],
+    "Pico de Ibituruna": [-18.8856, -41.9189],
+    "Piedechinche": [3.6356, -76.2189],
+    "Piedrahita": [40.4583, -5.3258],
+    "Piketberg": [-32.9056, 18.7583],
+    "Plaine Joux": [45.9439, 6.7356],
+    "Plan de l'Aiguille": [45.9019, 6.8856],
+    "Planfait": [45.8556, 6.2356],
+    "Planplatten": [46.7583, 8.2356],
+    "Planpraz": [45.9356, 6.8519],
+    "Poggio Bustone": [42.5056, 12.8856],
+    "Poniente": [36.8856, -5.4056],
+    "Porterville": [-33.0139, 19.0189],
+    "Puy Aillaud": [44.8683, 6.4683],
+    "Quixadá": [-4.9683, -39.0189],
+    "Rachtig": [49.9756, 7.0189],
+    "Rampa do Ubá": [-21.1189, -42.9356],
+    "Riederalp": [46.3789, 8.0319],
+    "Rijssen": [52.3083, 6.5189],
+    "Rokh": [32.2189, 51.1189],
+    "Roldanillo": [4.4139, -76.1556],
+    "Rubbio": [45.8056, 11.6356],
+    "Saint Hilaire": [45.3083, 5.8856],
+    "Sambuy": [45.7056, 6.2683],
+    "Santa Elisabetta": [45.4356, 7.6856],
+    "Schilthorn": [46.5583, 7.8356],
+    "Schlick2000": [47.1439, 11.3056],
+    "Schmittenhöhe": [47.3289, 12.7356],
+    "Schönjoch": [47.0683, 10.6189],
+    "Semnoz": [45.7939, 6.1056],
+    "Sopot": [42.6683, 24.7519],
+    "Sorebois": [46.1583, 7.5856],
+    "Sorica": [46.2189, 14.0356],
+    "Speikboden": [46.9258, 11.9056],
+    "St. André": [43.9683, 6.5056],
+    "St. Jean": [44.9683, 5.4189],
+    "St. Vincent les Forts": [44.4439, 6.3683],
+    "Stegeren": [52.5258, 6.4856],
+    "Stelserberg": [46.9683, 9.7356],
+    "Stockhorn": [46.6939, 7.5356],
+    "Stol": [46.2756, 13.4856],
+    "Stubnerkogel": [47.0939, 13.1189],
+    "Tête du Parmelan": [45.9439, 6.2458],
+    "Toldijk": [52.0556, 6.2189],
+    "Trattberg": [47.6583, 13.2856],
+    "Treh": [47.9258, 7.0189],
+    "Triund": [32.2458, 76.3356],
+    "Tschenten": [46.4939, 7.5458],
+    "Vale de Amoreira": [40.4056, -7.4356],
+    "Vorden": [52.1056, 6.3189],
+    "Vosburg": [-30.5856, 22.8856],
+    "Waltersberg": [49.4056, 7.4519],
+    "Weissenstein": [47.2519, 7.5083],
+    "Wenholthausen": [51.2856, 8.1683],
+    "Wiesflecker": [46.7583, 13.1683],
+    "Wildkogel": [47.2856, 12.2939],
+    "Woodrat Mountain": [42.2339, -123.0056],
+    "Zarza Capilla": [38.8056, -5.1519]
+};
+
+function openSpotsMap(region) {
+    const spotMap = {};
+
+    pilotsData.forEach(p => {
+        p.allFlights.forEach(f => {
+            const locName = f.loc.trim();
+            if (!locName || locName === '?') return;
+            const coords = spotCoords[locName];
+            if (!coords) return;
+
+            if (!spotMap[locName]) {
+                spotMap[locName] = {
+                    name: locName,
+                    country: f.country,
+                    coords: coords,
+                    flights: []
+                };
+            }
+            spotMap[locName].flights.push({ pilot: p, flight: f });
+        });
+    });
+
+    const markersData = Object.values(spotMap).map(spot => {
+        const sorted = [...spot.flights].sort((a, b) => b.flight.km - a.flight.km);
+        const top3 = sorted.slice(0, 3).map((item, idx) => {
+            const pos = idx + 1;
+            const fem = item.pilot.isFemale ? ' ♀' : '';
+            const url = getFlightUrl(item.flight);
+            return {
+                pos,
+                pilotName: item.pilot.name + fem,
+                km: formatNum(item.flight.km),
+                pt: formatNum(item.flight.pt),
+                ft: item.flight.ft,
+                date: item.flight.date,
+                url
+            };
+        });
+        return {
+            name: spot.name,
+            country: spot.country,
+            coords: spot.coords,
+            count: spot.flights.length,
+            top3
+        };
+    });
+
+    const isEurope = region === 'europe';
+    const title = isEurope
+        ? '🇪🇺 Europakaart – Startplekken & Top 3 per locatie'
+        : '🌍 Wereldkaart – Startplekken & Top 3 per locatie';
+    const center = isEurope ? [46.8, 10.5] : [20.0, 10.0];
+    const zoom = isEurope ? 5 : 2;
+
+    const leafletCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
+    const leafletJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
+
+    const win = window.open('', '_blank', 'width=1180,height=800');
+    win.document.write(
+        '<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8">' +
+        '<title>' + title + '</title>' +
+        '<link rel="stylesheet" href="' + leafletCss + '" />' +
+        '<style>' +
+        'body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; height: 100vh; }' +
+        'header { background: #0f4c81; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }' +
+        'header h1 { margin: 0; font-size: 1.15rem; }' +
+        'header span { font-size: 0.85rem; opacity: 0.9; }' +
+        '#map { flex: 1; width: 100%; }' +
+        '.popup-title { font-size: 1rem; font-weight: 700; color: #0f4c81; margin-bottom: 2px; }' +
+        '.popup-sub { font-size: 0.8rem; color: #64748b; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }' +
+        '.popup-row { font-size: 0.82rem; padding: 4px 0; border-bottom: 1px dashed #f1f5f9; }' +
+        '.popup-row:last-child { border-bottom: none; }' +
+        '.badge { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #1e293b; }' +
+        '</style></head><body>' +
+        '<header><h1>' + title + '</h1><span>' + markersData.length + ' startplekken geplot · Klik op een stip voor aantal vluchten &amp; Top 3</span></header>' +
+        '<div id="map"></div>' +
+        '<scr' + 'ipt src="' + leafletJs + '"></scr' + 'ipt>' +
+        '<scr' + 'ipt>' +
+        'const spots = ' + JSON.stringify(markersData) + ';' +
+        'const map = L.map("map").setView(' + JSON.stringify(center) + ', ' + zoom + ');' +
+        'const host = ["server", "arcgisonline", "com"].join(".");' +
+        'const tileUrl = "https://" + host + "/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}";' +
+        'L.tileLayer(tileUrl, { attribution: "Tiles © Esri" }).addTo(map);' +
+        'const medals = ["🥇", "🥈", "🥉"];' +
+        'spots.forEach(s => {' +
+        '  const radius = Math.min(20, Math.max(6, 5 + Math.sqrt(s.count) * 1.6));' +
+        '  const circle = L.circleMarker(s.coords, { radius, fillColor: "#d9232e", color: "#ffffff", weight: 2, opacity: 1, fillOpacity: 0.85 }).addTo(map);' +
+        '  const rows = s.top3.map(t => {' +
+        '    const link = t.url ? " <a href=\\"" + t.url + "\\" target=\\"_blank\\" rel=\\"noopener\\" style=\\"color:#d9232e;text-decoration:none;font-weight:700;\\" title=\\"Bekijk op XContest\\">↗</a>" : "";' +
+        '    return "<div class=\\"popup-row\\"><strong>" + medals[t.pos - 1] + " #" + t.pos + " " + t.pilotName + "</strong>" + link + "<br><span style=\\"color:#475569;\\">" + t.km + " km (" + t.pt + " pt) · <span class=\\"badge\\">" + t.ft + "</span> · " + t.date + "</span></div>";' +
+        '  }).join("");' +
+        '  circle.bindPopup("<div style=\\"min-width:230px;\\"><div class=\\"popup-title\\">" + s.name + " (" + s.country + ")</div><div class=\\"popup-sub\\">Aantal vluchten in dataset: <strong>" + s.count + "</strong></div>" + rows + "</div>");' +
+        '  circle.bindTooltip(s.name + " (" + s.count + ")", { direction: "top" });' +
+        '});' +
+        '</scr' + 'ipt></body></html>'
+    );
+    win.document.close();
+}
+
 renderPodiumSummary();
 document.getElementById('searchInput').addEventListener('input', updateView);
 document.getElementById('wingFilter').addEventListener('change', updateView);
